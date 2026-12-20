@@ -1,0 +1,117 @@
+.route-fields .field {text-align:left;width:100%}
+.route-fields .filled .field-value {color:var(--ink)}
+html:has(#transfer-dialog[open]) {overflow:hidden}
+
+/* Share the header veil and keep every step the same width. */
+body:has(#transfer-dialog[open]) #veil {z-index:51;opacity:1}
+body:has(#transfer-dialog.closing) #veil {opacity:0;transition-duration:.22s}
+#transfer-dialog::backdrop {background:transparent}
+#transfer-dialog {
+  --pad:28px;--view-height:100dvh;--view-top:0px;
+  position:fixed;inset:var(--view-top) 0 calc(100% - var(--view-height) - var(--view-top));margin:auto;
+  width:464px;max-width:calc(100vw - 32px);max-height:calc(var(--view-height) - 32px);
+  padding:var(--pad);background:var(--paper);color:var(--ink);border:0;border-radius:var(--panel-radius);
+  overflow:auto;scrollbar-width:thin;
+}
+#transfer-dialog[open] {animation:picker-in .44s var(--curve)}
+#transfer-dialog.closing {animation:picker-out .22s ease forwards;pointer-events:none}
+@keyframes picker-in {from {opacity:0}}
+@keyframes picker-out {to {opacity:0;transform:translateY(8px)}}
+.picker-heading {display:flex;align-items:center;gap:6px;margin-bottom:20px}
+#picker-title {font-size:32px;outline:none}
+.picker-icon {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;margin-block:-6px;
+  color:var(--ink);font-size:22px;border-radius:50%;transition:color .22s,background .22s;
+}
+.picker-icon svg {stroke-width:1.25}
+#picker-close {margin-left:auto;margin-right:-11px}
+#edit-stop {margin-left:-11px;font-size:20px}
+@media(hover:hover) {
+  .picker-icon:hover {background:var(--stone);color:var(--bay)}
+}
+#transfer-dialog .round {height:44px;width:44px;border-color:var(--line)}
+#transfer-dialog :focus-visible {outline-color:var(--bay);outline-offset:2px}
+#transfer-dialog .round:hover {border-color:var(--ink)}
+#transfer-dialog button:disabled {pointer-events:none;opacity:.38}
+
+.place-fields {position:relative}
+.place-input {
+  display:flex;align-items:center;gap:12px;background:var(--white);
+  border:1px solid var(--field-border);border-radius:10px;padding:4px 5px 4px 16px;
+  transition:border-color .24s;
+}
+.place-input:focus-within {border-color:var(--bay)}
+.place-input>i {font-size:20px;color:var(--bay)}
+#place-search {flex:1;outline:none;height:44px;background:transparent;font-size:var(--body-size)}
+#place-search::placeholder {color:var(--muted);opacity:1}
+#place-clear {display:grid;place-items:center;width:44px;height:44px;font-size:18px;border-radius:50%;color:var(--muted)}
+#place-clear:hover {color:var(--ink);background:var(--stone)}
+#place-flexible {height:44px;padding-inline:6px;color:var(--bay);font-size:var(--caption-size);font-weight:550;white-space:nowrap}
+#place-error {position:absolute;top:calc(100% + 4px);font-size:var(--caption-size);line-height:1.25;font-weight:550}
+/* Reserve three rows. Up to two matches leave the last row for Continue. */
+#place-results {
+  display:flex;flex-direction:column;gap:12px;margin-top:12px;
+  height:clamp(116px,var(--view-height) - 212px,192px);
+}
+#place-continue {margin-top:auto;flex:none;width:100%}
+#place-note {color:var(--muted);font-size:var(--small-size);text-wrap:pretty}
+#place-options {
+  position:relative;min-height:0;flex:1;margin-inline:-8px;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;
+}
+#place-options:empty {display:none}
+#place-options li {
+  display:flex;align-items:center;gap:14px;padding:10px 14px;min-height:64px;
+  border-radius:10px;cursor:pointer;transition:background .16s;
+}
+#place-options li>span {flex:1;min-width:0;overflow-wrap:anywhere}
+#place-options strong {display:block;font-size:var(--body-size);font-weight:550;line-height:1.35;letter-spacing:-.012em}
+#place-options small {display:block;font-size:var(--small-size);line-height:1.4;color:var(--muted)}
+#place-options svg {color:var(--bay);width:20px;height:20px}
+#place-options svg:last-child {width:16px;opacity:0;transform:translateX(-5px);transition:opacity .2s,transform var(--action-motion)}
+#place-options li:is(:hover,[aria-selected=true]) {background:var(--stone)}
+#place-options li:is(:hover,[aria-selected=true]) svg:last-child {opacity:1;transform:none}
+
+.counter {display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.counter input {
+  text-align:center;appearance:textfield;width:100px;height:52px;font-weight:500;
+  font-size:32px;letter-spacing:-.025em;font-variant-numeric:tabular-nums;background:none;border-radius:10px;
+}
+.counter input::-webkit-inner-spin-button,.counter input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+.counter label {flex:1;font-size:var(--ui-size);font-weight:550;letter-spacing:-.012em}
+.counter label~input {width:50px;margin-inline:6px;font-size:22px}
+.counter+.counter {margin-top:4px}
+#luggage-note {font-size:var(--small-size);color:var(--muted)}
+.counter-done {width:100%;margin-top:24px}
+.time-parts {display:flex;align-items:center;gap:4px;font-size:32px;font-weight:500}
+.time-parts input {width:52px}
+#transfer-dialog .calendar {
+  width:100%;font-variant-numeric:tabular-nums;--day-size:46px;
+  overflow:auto;max-height:calc(var(--view-height) - 166px);overscroll-behavior:contain;
+}
+#transfer-dialog .month-nav {margin-bottom:14px}
+#transfer-dialog .month-nav strong {font-weight:550;letter-spacing:-.02em}
+#transfer-dialog .calendar td button {transition:background-color .2s,color .2s}
+#transfer-dialog .calendar td button:focus-visible {outline-offset:-2px}
+
+@media(max-width:540px), (max-height:540px) {
+  #transfer-dialog {--pad:20px;max-width:calc(100vw - 24px)}
+  #transfer-dialog:is([data-step=from],[data-step=to]) {padding-bottom:26px}
+  .picker-heading {margin-bottom:16px}
+  #picker-title {font-size:28px}
+  #transfer-dialog .calendar {max-height:calc(var(--view-height) - 136px);--day-size:clamp(34px,min(11vw,(var(--view-height) - 230px) / 6),46px)}
+  #place-results {height:clamp(112px,var(--view-height) - 192px,184px)}
+  #place-options li {gap:12px;padding:8px 10px;min-height:60px}
+  .counter-done {margin-top:18px}
+}
+@media(max-width:370px) {
+  #transfer-dialog {--pad:16px}
+  .counter label {font-size:var(--small-size)}
+  .counter label~input {width:40px;font-size:19px}
+  #picker-title {font-size:25px}
+  .picker-heading {gap:2px}
+  .place-input {gap:8px;padding-left:10px}
+}
+@media(max-height:500px) {
+  #transfer-dialog .calendar {max-height:max(150px,calc(var(--view-height) - 136px));--day-size:34px}
+}

@@ -1,0 +1,35 @@
+/* The whole row is the tap target. Keep the action aligned with the price. */
+.tour-extras label {
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) max-content auto;
+  align-items:center;column-gap:26px;min-height:44px;line-height:1.55;cursor:pointer;
+}
+/* Match the inclusions' spacing without adding the circle's height to each row. */
+.tour-extras label>span:not(.round) {padding-block:10px}
+.tour-extras input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:inherit}
+.tour-extras .round {
+  display:grid;width:32px;height:32px;font-size:19px;border-color:var(--line-strong);pointer-events:none;
+}
+.tour-extras .round svg {grid-area:1/1;transition:opacity .2s,transform .32s var(--curve)}
+.tour-extras .round svg:last-child {opacity:0;transform:scale(.7)}
+.tour-extras input:checked ~ .round {background:var(--ink);color:var(--white);border-color:var(--ink)}
+.tour-extras input:checked ~ .round svg:first-child {opacity:0;transform:rotate(45deg)}
+.tour-extras input:checked ~ .round svg:last-child {opacity:1;transform:none}
+.tour-extras input:focus-visible ~ .round {outline:2px solid var(--bay);outline-offset:3px}
+.tour-extras input:active ~ .round {transform:scale(.96)}
+@media(hover:hover) {
+  .tour-extras label:hover input:not(:checked) ~ .round {background:var(--stone);border-color:var(--bay)}
+}
+.tour-extras .day-number {white-space:nowrap;font-variant-numeric:tabular-nums}
+.tour-extras .trip-price {text-align:right;font-variant-numeric:tabular-nums}
+.tour-extras .trip-price span {display:inline-block;min-width:5.25em;margin-left:4px;text-align:left;color:var(--muted);font-weight:400}
+@media(max-width:767px) {
+  .tour-extras label>span:not(.round) {padding-block:7px}
+}
+@media(max-width:559px) {
+  .tour-extras label {font-size:var(--ui-size);column-gap:10px}
+  .tour-extras label>span:first-of-type {text-wrap:balance}
+  .tour-extras .trip-price span {display:block;min-width:0;margin-left:0;text-align:right;font-size:var(--small-size)}
+}
+@media(forced-colors:active) {
+  .tour-extras input:focus-visible ~ .round {outline-color:Highlight}
+}

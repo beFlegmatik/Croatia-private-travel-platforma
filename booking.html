@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfcf9">
+  <title>Your journey | Croatia Private Travel</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="images/favicon.svg">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/route-map.css">
+  <link rel="stylesheet" href="css/transfer-picker.css?v=8">
+  <link rel="stylesheet" href="css/booking.css?v=11">
+  <script defer src="js/shared.js"></script>
+  <script defer src="js/journeys.js?v=9"></script>
+  <script defer src="js/navigation.js?v=9"></script>
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/lenis.min.js"></script>
+  <script defer src="js/scroll.js"></script>
+  <script defer src="js/locations.js?v=8"></script>
+  <script defer src="js/route-map.js?v=8"></script>
+  <script defer src="js/transfer-picker.js?v=8"></script>
+  <script defer src="js/transfer.js?v=8"></script>
+  <script defer src="js/transfer-routes.js?v=8"></script>
+  <script defer src="js/transfer-catalog.js?v=8"></script>
+  <script defer src="js/booking-config.js?v=9"></script>
+  <script defer src="js/transfer-plan.js?v=8"></script>
+  <script defer src="js/booking-views.js?v=12"></script>
+  <script defer src="js/booking-preview.js?v=9"></script>
+  <script defer src="js/booking.js?v=11"></script>
+</head>
+<body class="booking" id="top">
+<a href="#main" class="skip">Skip to content</a>
+<header id="header" class="masthead">
+  <div class="header-inner grid items-center">
+    <a class="brand flex items-center" href="index.html" aria-label="Croatia Private Travel home">
+      <img src="images/wordmark.svg" width="182" height="48" alt="Croatia Private Travel">
+    </a>
+  </div>
+</header>
+<div id="veil"></div>
+<main id="main" class="wrap">
+  <ol id="checkout-steps" aria-label="Booking progress">
+    <li>Journey</li><li>Suggestions</li><li>Details</li><li>Payment</li>
+  </ol>
+  <form id="request" novalidate>
+    <div class="request-body">
+      <button type="button" class="inline-action" id="preview-button" hidden aria-haspopup="dialog">Preview settings<i data-icon="expand"></i></button>
+      <button type="button" class="inline-action" id="go-back" hidden><i data-icon="left"></i><span>Back</span></button>
+      <p class="eyebrow" id="stage-label"></p>
+      <h1 id="request-title" tabindex="-1">Your journey</h1>
+      <p id="request-intro"></p>
+      <section id="editor" aria-label="Journey options">
+        <div class="booking-route" role="group" aria-label="Journey details">
+          <div class="journey-places">
+            <button type="button" class="route-control" id="from-button" data-placeholder="Pick-up" aria-expanded="false" aria-haspopup="dialog" aria-controls="transfer-dialog">
+              <span class="field-label sr-only">Pick-up location</span>
+              <span class="field-value">Pick-up</span>
+            </button>
+            <input type="hidden" name="from" id="start">
+            <button type="button" class="swap" aria-label="Swap pick-up and drop-off locations" title="Swap locations"><i data-icon="swap"></i></button>
+            <button type="button" class="route-control" id="to-button" data-placeholder="Drop-off" aria-expanded="false" aria-haspopup="dialog" aria-controls="transfer-dialog">
+              <span class="field-label sr-only">Drop-off location</span>
+              <span class="field-value">Drop-off</span>
+            </button>
+            <input type="hidden" name="to" id="end">
+          </div>
+          <div id="preset-route" hidden>
+            <i data-icon="pin"></i><span id="route-name"></span>
+          </div>
+          <div class="journey-schedule">
+            <button type="button" class="route-control" id="date-button" aria-expanded="false" aria-haspopup="dialog" aria-controls="transfer-dialog">
+              <span class="field-label sr-only">Travel date</span>
+              <i data-icon="calendar"></i><span id="date-display">Select date</span>
+            </button>
+            <input type="hidden" name="date" id="travel-date">
+            <button type="button" class="route-control" id="time-field" aria-expanded="false" aria-haspopup="dialog" aria-controls="transfer-dialog">
+              <span class="field-label sr-only">Pick-up time</span>
+              <i data-icon="clock"></i><span id="time-display">Pick-up time</span>
+            </button>
+            <input type="hidden" id="pickup-time" name="time">
+            <div class="picker">
+              <button type="button" class="route-control" id="guest-button" aria-expanded="false" aria-haspopup="dialog" aria-controls="transfer-dialog">
+                <span class="field-label sr-only">Passengers</span>
+                <i data-icon="users"></i><span id="guest-display">2</span><span id="bag-display"><i data-icon="case"></i><span id="bag-count">2</span></span>
+              </button>
+              <input type="hidden" id="guests" name="guests" value="2">
+              <input type="hidden" id="luggage" name="luggage" disabled>
+            </div>
+          </div>
+        </div>
+        <div id="offers"></div>
+        <fieldset id="vehicles">
+          <legend>Choose your vehicle</legend>
+          <div class="vehicle-grid grid"></div>
+          <p id="vehicle-note"></p>
+        </fieldset>
+        <p id="large-group" hidden aria-live="polite"></p>
+        <div id="stay" hidden>
+          <h2>Accommodation</h2>
+          <p id="stay-info"></p>
+          <div class="stay-options flex flex-wrap">
+            <label><input type="radio" name="stay" value="4-star hotels">4-star hotels</label>
+            <label><input type="radio" name="stay" value="5-star hotels">5-star hotels</label>
+            <label><input type="radio" name="stay" value="I’ll book my own accommodation">I’ll book my own</label>
+            <label><input type="radio" name="stay" value="Please suggest hotels" checked>Help me choose</label>
+          </div>
+        </div>
+        <div id="tour-extras"></div>
+        <section class="service-details" aria-labelledby="included-title">
+          <h2 id="included-title">What’s included</h2>
+          <ul class="inclusions grid"></ul>
+          <p id="separate"></p>
+          <a id="itinerary" class="text-link" target="_blank" rel="noopener" hidden>View full itinerary<i data-icon="next"></i></a>
+        </section>
+      </section>
+      <section id="suggestions" aria-label="Additional services" hidden>
+        <div class="suggestion-tools">
+          <span id="discount-note"></span>
+          <button type="button" class="inline-action" data-action="skip">No thanks, I’ll skip<i data-icon="arrow"></i></button>
+        </div>
+        <div id="suggestion-list"></div>
+      </section>
+      <fieldset id="details" class="contact-grid" hidden disabled>
+        <legend class="sr-only">Guest details</legend>
+        <label class="wide">Full name<input name="guestName" autocomplete="name" required maxlength="100" placeholder="First and last name"></label>
+        <label>Email address<input name="email" type="email" required autocomplete="email" maxlength="160" placeholder="name@example.com"></label>
+        <label>Phone number <small>(optional)</small><input type="tel" name="phone" autocomplete="tel" maxlength="40" placeholder="+385"></label>
+        <label class="wide" id="meeting">Pick-up and drop-off details <small>(optional)</small>
+          <textarea name="addresses" rows="2" maxlength="650" placeholder="Hotels, addresses, flight numbers or meeting points"></textarea>
+        </label>
+        <label class="wide"><span id="notes-title">Additional details (optional)</span>
+          <textarea id="notes" name="notes" rows="3" maxlength="700" placeholder="Special requests or anything else we should know"></textarea>
+        </label>
+      </fieldset>
+      <fieldset id="payment" hidden disabled>
+        <legend>Preferred payment method</legend>
+        <label><input type="radio" name="method" value="Card by secure link" checked>
+          <span><b>Card by secure link</b><small>We’ll email a payment link once your trip is confirmed.</small></span>
+        </label>
+        <label><input type="radio" name="method" value="Bank transfer">
+          <span><b>Bank transfer</b><small>We’ll send an invoice with our bank details.</small></span>
+        </label>
+        <a class="inline-action" href="payment-options.html" target="_blank" rel="noopener">Payment options<i data-icon="up-right"></i></a>
+        <div class="review">
+          <h2>Guest details</h2>
+          <p id="review-contact"></p>
+          <button type="button" class="inline-action" data-action="details">Edit details</button>
+        </div>
+      </fieldset>
+      <div id="complete" hidden>
+        <a href="index.html#transfer" class="btn dark"><span class="btn-track"><span>Plan another trip</span></span></a>
+      </div>
+    </div>
+    <aside class="request-summary" aria-labelledby="summary-title">
+      <div class="map-preview" role="img"></div>
+      <div class="summary-body">
+        <h2 id="summary-title">Your itinerary</h2>
+        <div id="lines"></div>
+        <div class="summary-heading" aria-live="polite" aria-atomic="true">
+          <div><span>Estimated total</span><strong id="estimate"></strong></div>
+          <p id="savings"></p>
+        </div>
+        <p id="booking-error" role="alert" tabindex="-1"></p>
+        <div id="actions">
+          <div class="booking-actions">
+            <button type="button" class="btn outline-btn" data-action="book" aria-describedby="summary-help" hidden>Book now</button>
+            <button class="btn dark" id="next-step" type="submit" aria-describedby="summary-help"><span class="btn-track"><span>Next step</span></span></button>
+          </div>
+          <button type="button" class="inline-action" id="whatsapp" hidden>Enquire via WhatsApp<i data-icon="whatsapp"></i></button>
+          <p class="help" id="summary-help"></p>
+          <p role="status" id="message"></p>
+        </div>
+      </div>
+    </aside>
+    <div id="mobile-next" hidden>
+      <span>Estimated total<strong></strong></span>
+      <div class="booking-actions">
+        <button type="button" class="btn outline-btn" data-action="book" aria-describedby="summary-help" hidden>Book now</button>
+        <button type="submit" class="btn dark" aria-describedby="summary-help">Next step</button>
+      </div>
+    </div>
+  </form>
+  <dialog id="description" aria-labelledby="description-title" data-lenis-prevent>
+    <button class="round" type="button" id="close-description" aria-label="Close description" autofocus><i data-icon="close"></i></button>
+    <div id="description-body"></div>
+  </dialog>
+  <noscript>Please enable JavaScript to request a quote or <a href="contact.html">contact our team</a>.</noscript>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="footer-base">
+      <span>© <span id="year">2026</span> Croatia Private Travel</span>
+      <nav class="legal-links" aria-label="Legal">
+        <a href="terms-and-conditions.html">Terms &amp; conditions</a>
+        <a href="privacy-policy.html">Privacy policy</a>
+        <a href="payment-options.html">Payment options</a>
+        <a href="complaints-notice.html">Complaints notice</a>
+        <a href="impressum.html">Company information</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

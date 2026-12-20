@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-23 -53 1134 1134" color="#060a26" fill="currentColor" stroke="currentColor" stroke-width="36" stroke-linejoin="round">
+  <title>Croatia Private Travel · Coastal arch</title>
+  <style>
+    @media (prefers-color-scheme: dark) { svg { color: #fcfcf9; } }
+  </style>
+  <path d="M106 776V399C106 168 285 0 511 0C737 0 916 168 916 399V531L861 551V399C861 198 707 42 511 42C315 42 161 198 161 399V756Z"/>
+  <path d="M27 975C330 636 743 842 1060 516C774 895 367 706 27 975Z"/>
+  <path d="M262 1027C459 850 790 925 962 695C822 958 523 877 262 1027Z"/>
+</svg>

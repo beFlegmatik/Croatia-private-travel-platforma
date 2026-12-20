@@ -1,0 +1,25 @@
+/* Ink sea and bay-blue land in the local Adriatic SVG. */
+.map-preview {
+  position:relative;isolation:isolate;width:100%;overflow:hidden;border-radius:var(--panel-radius);
+  background:var(--ink);color:var(--paper);text-align:left;
+}
+.map-preview canvas,.map-preview svg {position:absolute;inset:0;width:100%;height:100%}
+.map-preview img {position:absolute;max-width:none;pointer-events:none;user-select:none}
+.map-preview polyline {fill:none;stroke:var(--paper);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.map-pin {
+  --shift-x:0px;--shift-y:0px;
+  position:absolute;font-size:12px;line-height:1.2;white-space:nowrap;font-weight:450;
+  color:var(--line);text-shadow:0 1px 3px var(--ink);
+  transform:translate(var(--shift-x),calc(var(--shift-y) - 50%));
+}
+.map-pin::before {
+  content:"";position:absolute;left:calc(-1 * var(--shift-x));top:calc(50% - var(--shift-y));
+  transform:translate(-50%,-50%);width:4px;height:4px;background:currentColor;border-radius:50%;
+}
+.map-pin:is(.endpoint,.waypoint) {font-size:var(--caption-size);font-weight:550;color:var(--paper)}
+.map-pin.waypoint::before {width:7px;height:7px;background:var(--bay);border:1.5px solid var(--paper)}
+.map-pin.endpoint {font-size:var(--small-size)}
+.map-pin.endpoint::before {width:10px;height:10px;box-shadow:0 0 0 4px color-mix(in srgb,var(--white) 19%,transparent)}
+.map-preview[data-city] .map-pin {font-size:var(--small-size)}
+.map-preview[data-city] .endpoint {font-size:20px;letter-spacing:-.02em}
+.map-preview[data-city] .endpoint::before {width:12px;height:12px;box-shadow:0 0 0 7px color-mix(in srgb,var(--white) 22%,transparent)}

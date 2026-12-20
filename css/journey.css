@@ -1,0 +1,215 @@
+/* Fit the homepage shading to the fixed navigation and single route title. */
+.journey-hero {
+  --hero-top-tint:64%;--hero-portrait-top-tint:54%;--hero-bottom-tint:12%;
+  --hero-nav-end:max(9%,60px);--hero-clear:max(24%,142px);--hero-focus:50% 56%;
+  --hero-shade-end:59%;--hero-clear-band:77% 81%;
+  view-timeline-inset:0;
+}
+.journey-hero img {object-position:50% 14%;filter:none}
+
+.journey-layout {
+  display:grid;align-items:start;
+  grid-template-columns:minmax(0,1.9fr) minmax(355px,1fr);
+  column-gap:clamp(28px,3.8vw,76px);row-gap:clamp(32px,3vw,54px);
+  padding-block:clamp(24px,2.4vw,48px) clamp(68px,7vw,124px);
+}
+.journey-story {--day-width:clamp(80px,6.1vw,96px);grid-column:1;min-width:0}
+.journey-story h2 {margin-bottom:24px}
+.journey-story section {margin-top:clamp(52px,5.3vw,84px);scroll-margin-top:24px}
+.journey-story p {max-width:72ch;text-wrap:pretty}
+
+/* The full-size viewer and the inline carousel follow the same photograph. */
+.journey-gallery {position:relative;overflow:hidden;border-radius:var(--radius);background:var(--deep);aspect-ratio:1.86}
+.journey-gallery>img {width:100%;height:100%;object-fit:cover}
+.journey-gallery>img:not(:first-child) {display:none}
+.gallery-cover,.gallery-stage {display:block;width:100%;height:100%;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none}
+.gallery-track {display:flex;height:100%}
+.gallery-track img {flex:0 0 100%;min-width:0;width:100%;height:100%;object-fit:cover}
+.gallery-cover {
+  --inset:22px;position:absolute;inset:0;color:var(--white);cursor:zoom-in;
+  font-size:var(--ui-size);font-weight:550;
+}
+.gallery-label {
+  position:absolute;inset:0;display:flex;align-items:flex-end;gap:10px;padding:calc(var(--inset) + 6px);
+  background:radial-gradient(ellipse 250px 114px at 96px 100%,
+    color-mix(in srgb,var(--deep) 58%,transparent) 50%,transparent);
+}
+.gallery-label svg {width:21px;height:21px}
+.gallery-cover:focus-visible {outline-offset:-6px;border-radius:inherit}
+.gallery-strip {
+  --thumb:clamp(68px,5.7vw,98px);--gap:10px;
+  position:absolute;bottom:22px;right:22px;display:flex;align-items:center;
+  padding-block:6px;border-radius:12px;background:var(--white);
+}
+.gallery-strip>button {display:grid;place-items:center;align-self:stretch;width:44px;font-size:19px}
+.gallery-strip>button:focus-visible {outline-offset:-5px;border-radius:10px}
+.gallery-strip>button svg {transition:transform var(--action-motion)}
+.gallery-strip>button:first-child:is(:hover,:focus-visible) svg {transform:translateX(-3px)}
+.gallery-strip>button:last-child:is(:hover,:focus-visible) svg {transform:translateX(3px)}
+.gallery-thumbs {
+  position:relative;display:flex;gap:var(--gap);padding:4px;
+  max-width:calc(3 * var(--thumb) + 2 * var(--gap) + 8px);
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+}
+.gallery-thumbs::-webkit-scrollbar {display:none}
+.gallery-thumbs button {
+  flex:none;width:var(--thumb);min-height:44px;aspect-ratio:1.5;border-radius:5px;overflow:hidden;scroll-snap-align:center;
+  outline:2px solid transparent;outline-offset:2px;transition:outline-color .32s var(--curve);
+}
+.gallery-thumbs img {width:100%;height:100%;object-fit:cover;transition:transform .55s var(--curve)}
+.gallery-thumbs [aria-pressed=true] {outline-color:var(--ink)}
+.gallery-thumbs button:focus-visible {outline-color:var(--bay);outline-width:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .gallery-thumbs button:hover img {transform:scale(1.075)}
+}
+
+html:has(dialog[open]) {overflow:hidden}
+#gallery-dialog {
+  margin:auto;background:transparent;color:var(--white);
+  width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;
+  padding:72px 0 32px;
+}
+#gallery-dialog[open] {display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+#gallery-dialog::backdrop {background:color-mix(in srgb,var(--deep) 95%,transparent);backdrop-filter:blur(8px)}
+@media(prefers-reduced-motion:no-preference) {
+  #gallery-dialog[open],#gallery-dialog[open]::backdrop {animation:open-gallery .4s var(--curve)}
+  @keyframes open-gallery {from {opacity:0}}
+}
+#gallery-dialog .round {border-color:rgb(255 255 255 / .6)}
+#gallery-dialog .round:is(:hover,:focus-visible) {background:var(--white);color:var(--ink)}
+#gallery-dialog .round:focus-visible {outline:2px solid var(--white);outline-offset:-3px}
+.gallery-close {position:absolute;right:var(--gutter);top:max(20px,env(safe-area-inset-top));z-index:1}
+/* Use one height for the full-width row and fit each photo at its own aspect ratio. */
+#gallery-dialog figure {
+  --available-height:min(75dvh,900px,100dvh - 180px);
+  --frame-width:min(100vw - 2 * (var(--gutter) + var(--carousel-inset)),1520px);
+  --photo-height:min(var(--available-height),var(--frame-width) / var(--widest-photo));
+  width:100%;min-width:0;
+}
+.gallery-stage {height:auto;overflow:clip;cursor:grab}
+.gallery-stage:active {cursor:grabbing}
+.gallery-stage .gallery-track {height:var(--photo-height);gap:var(--card-gap)}
+.gallery-stage img {
+  flex:none;width:auto;max-width:var(--frame-width);
+  object-fit:contain;border-radius:var(--radius);
+}
+.gallery-stage img:last-child {margin-right:var(--card-gap)}
+.gallery-stage img:only-child {margin-inline:auto}
+#gallery-dialog figcaption {
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  width:calc(var(--photo-height) * 1.5);margin:18px auto 0;font-size:var(--ui-size);line-height:1.5;
+}
+.gallery-caption {text-wrap:balance}
+.gallery-controls {display:flex;align-items:center;gap:16px}
+.gallery-count {text-align:center;min-width:3em;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Route and price remain alongside the itinerary. Keep forms on the booking page. */
+.journey-plan {grid-column:2;grid-row:1/3;position:sticky;top:calc(var(--bar-h) + 32px)}
+.plan-body {border-radius:var(--panel-radius);background:var(--stone);padding:clamp(24px,2.1vw,36px)}
+.plan-facts {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;
+  padding-block:24px;font-size:var(--ui-size);
+}
+.plan-facts li {display:flex;gap:10px;align-items:center}
+.plan-facts i {font-size:20px;color:var(--bay)}
+.plan-note,#extras>p {line-height:1.55;color:var(--muted)}
+.plan-note {margin:6px 0 22px;text-wrap:pretty;font-size:var(--ui-size)}
+.plan-body .btn {width:100%}
+.journey-plan .map-preview {height:clamp(222px,27svh,305px);margin-top:20px}
+
+/* Keep the day and place in view even with all seven descriptions collapsed. */
+.itinerary details {margin:0;border-radius:0;background:transparent}
+.itinerary details+details {border-top:1px solid var(--line)}
+.itinerary summary {display:grid;grid-template-columns:minmax(0,1fr) auto;padding:22px 0;min-height:44px}
+.itinerary details:first-of-type summary {padding-top:0;align-content:start}
+.itinerary summary h3 {display:grid;align-items:baseline;grid-template-columns:var(--day-width) minmax(0,1fr)}
+.day-number {white-space:nowrap;font-variant-numeric:tabular-nums}
+.itinerary summary:is(:hover,:focus-visible) {color:var(--bay)}
+.itinerary details p {color:var(--muted);padding:0 32px 22px var(--day-width);line-height:1.55;max-width:calc(72ch + var(--day-width))}
+.itinerary details p+p {margin-top:-6px}
+.itinerary details:last-child p:last-child {padding-bottom:0}
+.journey-story .included {gap:20px 24px;line-height:1.55;list-style:none;padding:0;margin:32px 0 38px}
+.journey-story .included li {margin:0;color:var(--ink)}
+#extras h2 {margin-bottom:14px}
+#extras>p {margin-top:14px}
+#extras:has(noscript)>p span {display:none}
+.journey-actions {display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:32px;flex-wrap:wrap}
+.journey-actions .text-link {gap:10px}
+.journey-actions .text-link:is(:hover,:focus-visible) i {transform:translateX(-3px)}
+#related-trips {padding-top:0}
+
+@media(max-width:1099px) {
+  .journey-layout {grid-template-columns:minmax(0,1fr) 325px;column-gap:26px}
+  .journey-gallery {aspect-ratio:1.45}
+  .gallery-strip {--thumb:62px;--gap:8px;right:16px;bottom:16px;padding-block:4px}
+  .gallery-strip>button {width:40px}
+  .gallery-cover {--inset:12px;font-size:var(--small-size)}
+  .plan-body {padding:22px}
+  .plan-facts {font-size:var(--small-size);gap:14px 8px}
+  .plan-facts li {gap:7px}
+  .plan-facts i {font-size:var(--body-size)}
+}
+@media(max-height:780px) and (min-width:900px) {
+  .journey-plan .map-preview {height:190px}
+}
+@media(max-height:730px) {
+  .journey-plan {position:static}
+}
+@media(max-height:560px) {
+  .faq-sticky {position:static}
+}
+@media(max-width:899px) {
+  .journey-layout {grid-template-columns:minmax(0,1fr);row-gap:34px}
+  .journey-plan {position:static;grid-area:auto;display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+  .journey-plan .map-preview {height:100%;margin:0}
+  .journey-gallery {aspect-ratio:1.95}
+}
+@media(max-width:767px) {
+  .journey-layout {row-gap:26px}
+  .journey-hero img {object-position:35% center}
+  .journey-gallery {aspect-ratio:1.55}
+  .journey-story h2 {margin-bottom:18px}
+  .journey-story {--day-width:68px;padding-top:10px}
+  .journey-plan {display:block}
+  .plan-body {padding:22px}
+  .plan-facts {padding:18px 0;gap:14px}
+  .plan-note {margin-bottom:18px}
+  .journey-plan .map-preview {height:210px;margin-top:16px}
+  .itinerary summary {padding-block:18px;gap:12px}
+  .itinerary details p {padding:0 0 18px}
+  .journey-story .included {grid-template-columns:1fr;gap:14px;margin:22px 0 28px}
+  .journey-actions {gap:12px;margin-top:24px}
+  #gallery-dialog {padding-block:76px}
+  #gallery-dialog figcaption {width:var(--frame-width);flex-direction:column;text-align:center;gap:12px;margin-top:10px}
+  /* Reserve two lines so the arrows stay put as captions wrap. */
+  .gallery-caption {display:grid;align-items:center;min-height:3em}
+  #gallery-dialog figure {--available-height:calc(100dvh - 290px)}
+  .gallery-controls {gap:20px}
+}
+@media(max-width:559px) {
+  .itinerary .day-number + span {text-wrap:balance}
+  .gallery-strip {--thumb:clamp(46px,14vw,62px);right:12px;bottom:12px}
+  .gallery-thumbs button {height:44px}
+  .gallery-label {
+    inset:auto auto 20px 12px;align-items:center;justify-content:center;
+    width:44px;height:44px;padding:0;border-radius:50%;background:var(--white);color:var(--ink);
+  }
+  .gallery-label span {display:none}
+}
+@media(max-width:519px) {
+  .journey-gallery {aspect-ratio:1.18}
+}
+@media(max-width:374px) {
+  .journey-actions {flex-direction:column-reverse}
+  .journey-actions .btn {width:100%}
+  .plan-facts {grid-template-columns:1fr}
+  .gallery-strip {--thumb:46px;left:50%;right:auto;transform:translateX(-50%)}
+  .gallery-label {inset:12px 12px auto auto}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  #gallery-dialog {padding:14px 0}
+  .gallery-close {top:14px;right:14px;background:var(--deep)}
+  #gallery-dialog figure {--available-height:calc(100dvh - 104px)}
+  #gallery-dialog figcaption {width:min(var(--frame-width),var(--photo-height) * 16 / 9);flex-direction:row;text-align:left;gap:12px;margin-top:10px;font-size:var(--small-size)}
+  .gallery-controls {gap:8px}
+}
