@@ -10,27 +10,36 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="images/favicon.svg">
   <link rel="stylesheet" href="css/tailwind.css">
-  <link rel="stylesheet" href="css/site.css">
-  <link rel="stylesheet" href="css/route-map.css">
-  <link rel="stylesheet" href="css/transfer-picker.css?v=8">
-  <link rel="stylesheet" href="css/booking.css?v=11">
-  <script defer src="js/shared.js"></script>
-  <script defer src="js/journeys.js?v=9"></script>
-  <script defer src="js/navigation.js?v=9"></script>
+  <link rel="stylesheet" href="css/site.css?v=46">
+  <link rel="stylesheet" href="css/route-map.css?v=37">
+  <link rel="stylesheet" href="css/transfer-picker.css?v=37">
+  <link rel="stylesheet" href="css/transfer-extras.css?v=37">
+  <link rel="stylesheet" href="css/booking.css?v=38">
+  <script defer src="js/shared.js?v=46"></script>
+  <script defer src="js/controls.js?v=37"></script>
+  <script defer src="js/translations.js?v=46"></script>
+  <script defer src="js/i18n.js?v=38"></script>
+  <script defer src="js/journeys.js?v=38"></script>
+  <script defer src="js/navigation.js?v=46"></script>
   <script defer src="vendor/gsap.min.js"></script>
   <script defer src="vendor/lenis.min.js"></script>
   <script defer src="js/scroll.js"></script>
-  <script defer src="js/locations.js?v=8"></script>
-  <script defer src="js/route-map.js?v=8"></script>
-  <script defer src="js/transfer-picker.js?v=8"></script>
-  <script defer src="js/transfer.js?v=8"></script>
-  <script defer src="js/transfer-routes.js?v=8"></script>
-  <script defer src="js/transfer-catalog.js?v=8"></script>
-  <script defer src="js/booking-config.js?v=9"></script>
-  <script defer src="js/transfer-plan.js?v=8"></script>
-  <script defer src="js/booking-views.js?v=12"></script>
-  <script defer src="js/booking-preview.js?v=9"></script>
-  <script defer src="js/booking.js?v=11"></script>
+  <script defer src="js/locations.js?v=37"></script>
+  <script defer src="js/road-lines.js?v=37"></script>
+  <script defer src="js/route-map.js?v=38"></script>
+  <script defer src="js/transfer-picker.js?v=38"></script>
+  <script defer src="js/transfer.js?v=37"></script>
+  <script defer src="js/transfer-routes.js?v=37"></script>
+  <script defer src="js/transfer-catalog.js?v=37"></script>
+  <script defer src="js/booking-config.js?v=37"></script>
+  <script defer src="js/transfer-destinations.js?v=38"></script>
+  <script defer src="js/transfer-plan.js?v=37"></script>
+  <script defer src="js/booking-views.js?v=38"></script>
+  <script defer src="js/booking-preview.js?v=37"></script>
+  <script defer src="vendor/libphonenumber-min.js"></script>
+  <script defer src="js/guest-details.js?v=37"></script>
+  <script defer src="js/tailored.js?v=37"></script>
+  <script defer src="js/booking.js?v=38"></script>
 </head>
 <body class="booking" id="top">
 <a href="#main" class="skip">Skip to content</a>
@@ -44,7 +53,7 @@
 <div id="veil"></div>
 <main id="main" class="wrap">
   <ol id="checkout-steps" aria-label="Booking progress">
-    <li>Journey</li><li>Suggestions</li><li>Details</li><li>Payment</li>
+    <li>Journey</li><li>Suggestions</li><li>Details</li><li>Review</li>
   </ol>
   <form id="request" novalidate>
     <div class="request-body">
@@ -88,17 +97,45 @@
                 <i data-icon="users"></i><span id="guest-display">2</span><span id="bag-display"><i data-icon="case"></i><span id="bag-count">2</span></span>
               </button>
               <input type="hidden" id="guests" name="guests" value="2">
+              <input type="hidden" name="children" value="0">
               <input type="hidden" id="luggage" name="luggage" disabled>
             </div>
           </div>
         </div>
-        <div id="offers"></div>
+        <section id="trip-ideas" aria-label="Travel ideas" hidden>
+          <fieldset>
+            <legend>How much time do you have?</legend>
+            <div class="idea-choices" id="trip-length"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Places to visit</legend>
+            <p>Pick a few favourites, then put them in the order you’d like to visit.</p>
+            <div class="idea-choices" id="trip-places"></div>
+            <div class="idea-add">
+              <i data-icon="pin"></i>
+              <input id="idea-place" type="text" maxlength="90" autocomplete="off" placeholder="Another town, island or hotel" aria-label="Another town, island or hotel">
+              <button type="button" id="add-place" disabled><i data-icon="plus"></i>Add</button>
+            </div>
+            <ol id="idea-route" aria-label="Order of visits" aria-live="polite"></ol>
+          </fieldset>
+          <fieldset>
+            <legend>What interests you?</legend>
+            <div class="idea-choices" id="trip-interests"></div>
+          </fieldset>
+          <div class="idea-brief">
+            <h2><label for="trip-brief">Your ideas</label></h2>
+            <p id="brief-help">A sentence is enough. We’ll take care of the details.</p>
+            <textarea id="trip-brief" rows="3" maxlength="700" aria-describedby="brief-help" placeholder="We’d love a quiet morning on the water and lunch at a family winery."></textarea>
+          </div>
+        </section>
+        <div id="first-pickups" aria-live="polite"></div>
         <fieldset id="vehicles">
           <legend>Choose your vehicle</legend>
           <div class="vehicle-grid grid"></div>
           <p id="vehicle-note"></p>
         </fieldset>
         <p id="large-group" hidden aria-live="polite"></p>
+        <div id="offers"></div>
         <div id="stay" hidden>
           <h2>Accommodation</h2>
           <p id="stay-info"></p>
@@ -114,7 +151,8 @@
           <h2 id="included-title">What’s included</h2>
           <ul class="inclusions grid"></ul>
           <p id="separate"></p>
-          <a id="itinerary" class="text-link" target="_blank" rel="noopener" hidden>View full itinerary<i data-icon="next"></i></a>
+          <a id="itinerary" class="text-link" hidden>View full itinerary<i data-icon="next"></i></a>
+          <button type="button" id="trip-plan-button" class="text-link" aria-haspopup="dialog" hidden>View itinerary<i data-icon="next"></i></button>
         </section>
       </section>
       <section id="suggestions" aria-label="Additional services" hidden>
@@ -126,15 +164,39 @@
       </section>
       <fieldset id="details" class="contact-grid" hidden disabled>
         <legend class="sr-only">Guest details</legend>
-        <label class="wide">Full name<input name="guestName" autocomplete="name" required maxlength="100" placeholder="First and last name"></label>
+        <div class="quick-login wide">
+          <button type="button" class="login-guest" data-account="guests" aria-haspopup="dialog">
+            <i data-icon="users"></i>Sign in to book faster<i data-icon="arrow"></i>
+          </button>
+          <button type="button" class="dismiss-login" aria-label="Continue as a guest"><i data-icon="close"></i></button>
+        </div>
+        <h2 class="wide">Lead traveller</h2>
+        <label>First name<input name="guestName" autocomplete="given-name" required maxlength="100" placeholder="First name"></label>
+        <label>Surname<input name="surname" autocomplete="family-name" required maxlength="100" placeholder="Surname"></label>
+        <div class="phone-field">
+          <label for="guest-phone">Phone number <small>(optional)</small></label>
+          <div class="phone-input">
+            <input type="hidden" name="phoneCountry">
+            <button type="button" class="phone-prefix" aria-haspopup="dialog" aria-label="Phone country and calling code">
+              <span id="phone-code"></span><i data-icon="chevron"></i>
+            </button>
+            <input id="guest-phone" type="tel" name="phone" autocomplete="tel-national" maxlength="40" placeholder="Phone number">
+          </div>
+        </div>
         <label>Email address<input name="email" type="email" required autocomplete="email" maxlength="160" placeholder="name@example.com"></label>
-        <label>Phone number <small>(optional)</small><input type="tel" name="phone" autocomplete="tel" maxlength="40" placeholder="+385"></label>
+        <label class="wide invoice-check"><input type="checkbox" name="invoice">I need an invoice for work</label>
+        <div class="wide billing-fields" hidden>
+          <label>Company name<input name="companyName" autocomplete="organization" maxlength="120"></label>
+          <label>VAT or tax ID <small>(optional)</small><input name="taxId" maxlength="50"></label>
+          <label class="wide">Billing address<textarea name="billingAddress" autocomplete="billing street-address" maxlength="360" rows="2"></textarea></label>
+        </div>
         <label class="wide" id="meeting">Pick-up and drop-off details <small>(optional)</small>
           <textarea name="addresses" rows="2" maxlength="650" placeholder="Hotels, addresses, flight numbers or meeting points"></textarea>
         </label>
-        <label class="wide"><span id="notes-title">Additional details (optional)</span>
-          <textarea id="notes" name="notes" rows="3" maxlength="700" placeholder="Special requests or anything else we should know"></textarea>
-        </label>
+        <details class="wide special-requests">
+          <summary><span id="notes-title">I have special requirements</span></summary>
+          <div><textarea id="notes" name="notes" aria-labelledby="notes-title" rows="3" maxlength="700" placeholder="Child seats, accessibility, oversized luggage or other requests"></textarea></div>
+        </details>
       </fieldset>
       <fieldset id="payment" hidden disabled>
         <legend>Preferred payment method</legend>

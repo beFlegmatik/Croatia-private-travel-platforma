@@ -1,25 +1,63 @@
-/* Ink sea and bay-blue land in the local Adriatic SVG. */
+/* A quiet paper chart with the route kept separate from the geographic layer. */
 .map-preview {
   position:relative;isolation:isolate;width:100%;overflow:hidden;border-radius:var(--panel-radius);
-  background:var(--ink);color:var(--paper);text-align:left;
+  background:#d3e4e6;color:var(--ink);text-align:left;container-type:inline-size;
 }
-.map-preview canvas,.map-preview svg {position:absolute;inset:0;width:100%;height:100%}
-.map-preview img {position:absolute;max-width:none;pointer-events:none;user-select:none}
-.map-preview polyline {fill:none;stroke:var(--paper);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.map-surface,.map-paper,.map-preview canvas,.map-route {position:absolute;inset:0;width:100%;height:100%}
+.map-surface {overflow:hidden;user-select:none;isolation:isolate}
+.map-surface.zoomed {cursor:grab;touch-action:none}
+.map-surface.zoomed:active {cursor:grabbing}
+.map-surface:focus-visible {outline:2px solid var(--bay);outline-offset:-3px}
+.map-filter {position:absolute;visibility:hidden}
+.map-paper {filter:url(#route-colors);overflow:hidden;pointer-events:none}
+.map-paper img {position:absolute;max-width:none;pointer-events:none}
+.map-route polyline {fill:none;stroke-linejoin:round;stroke-linecap:round}
+.route-case {stroke:#fff;stroke-width:6.5}
+.route-ink {stroke:var(--ink);stroke-width:3}
+@keyframes trace-journey {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference) {
+  .map-preview.in-view .map-surface:not(.zoomed) .map-route polyline {
+    stroke-dasharray:1;animation:trace-journey 1.65s cubic-bezier(.36,.1,.25,1) both;
+  }
+}
 .map-pin {
   --shift-x:0px;--shift-y:0px;
   position:absolute;font-size:12px;line-height:1.2;white-space:nowrap;font-weight:450;
-  color:var(--line);text-shadow:0 1px 3px var(--ink);
-  transform:translate(var(--shift-x),calc(var(--shift-y) - 50%));
+  color:#536b70;text-shadow:0 0 3px #fff,0 0 6px #fff;
+  transform:translate(var(--shift-x),calc(var(--shift-y) - 50%));pointer-events:none;
 }
 .map-pin::before {
   content:"";position:absolute;left:calc(-1 * var(--shift-x));top:calc(50% - var(--shift-y));
   transform:translate(-50%,-50%);width:4px;height:4px;background:currentColor;border-radius:50%;
 }
-.map-pin:is(.endpoint,.waypoint) {font-size:var(--caption-size);font-weight:550;color:var(--paper)}
-.map-pin.waypoint::before {width:7px;height:7px;background:var(--bay);border:1.5px solid var(--paper)}
-.map-pin.endpoint {font-size:var(--small-size)}
-.map-pin.endpoint::before {width:10px;height:10px;box-shadow:0 0 0 4px color-mix(in srgb,var(--white) 19%,transparent)}
-.map-preview[data-city] .map-pin {font-size:var(--small-size)}
-.map-preview[data-city] .endpoint {font-size:20px;letter-spacing:-.02em}
-.map-preview[data-city] .endpoint::before {width:12px;height:12px;box-shadow:0 0 0 7px color-mix(in srgb,var(--white) 22%,transparent)}
+.map-pin:is(.endpoint,.waypoint) {font-size:14px;font-weight:650;color:var(--ink);z-index:1}
+.map-pin:is(.endpoint,.waypoint)::before {box-shadow:0 0 0 2px #fff,0 3px 8px #060b2540}
+.map-pin.waypoint::before {width:12px;height:12px;background:#caab78;border:2px solid var(--ink)}
+.map-pin.endpoint {font-size:16px;letter-spacing:-.02em}
+.map-pin.endpoint::before {width:16px;height:16px;background:white;border:5px solid var(--ink)}
+.map-preview[data-city] .endpoint {font-size:20px}
+.map-tools {
+  position:absolute;right:12px;top:12px;display:grid;overflow:hidden;border-radius:10px;
+  background:#fff;box-shadow:0 2px 12px #060b2520;
+}
+.map-tools button {display:grid;place-items:center;width:37px;height:37px;font-size:19px;color:var(--ink)}
+.map-tools button+button {border-top:1px solid var(--line)}
+.map-tools button:is(:hover,:focus-visible):enabled {background:#e8f0ee}
+.map-tools button:disabled {color:#99a7aa;cursor:default}
+.map-tools button:focus-visible {outline-offset:-3px}
+.map-key {
+  position:absolute;bottom:0;left:0;padding:3px 7px;background:#ffffffdf;
+  border-top-right-radius:6px;color:#40585e;font:500 10px/1.35 var(--font-body);
+}
+.map-key a:hover {text-decoration:underline}
+.map-status:not(:empty)::after {content:" · "}
+@container (max-width:460px) {
+  .map-pin {font-size:10px}
+  .map-pin:is(.waypoint,.endpoint) {font-size:13px}
+  .map-pin.endpoint::before {width:13px;height:13px;border-width:4px}
+  .map-tools {top:8px;right:8px}
+  .map-tools button {width:33px;height:33px;font-size:17px}
+  .route-ink {stroke-width:2.5}
+  .route-case {stroke-width:5}
+}
+#trip-detail .map-preview {grid-column:1/-1;height:clamp(280px,30vw,430px)}

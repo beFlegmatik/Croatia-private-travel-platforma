@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060a26">
+  <meta name="theme-color" content="#060b25">
   <title>Private transfers from Split | Croatia Private Travel</title>
   <meta name="description" content="Compare private transfers from Split and Split Airport. See driving times and fares per vehicle, or plan a stop in Ston, at Krka or at Plitvice Lakes.">
   <meta name="referrer" content="no-referrer">
@@ -11,17 +11,29 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="../../images/favicon.svg">
   <link rel="stylesheet" href="../../css/tailwind.css">
-  <link rel="stylesheet" href="../../css/site.css">
-  <link rel="stylesheet" href="../../css/listing.css">
-  <script defer src="../../js/shared.js"></script>
-  <script defer src="../../js/journeys.js?v=9"></script>
-  <script defer src="../../js/navigation.js?v=9"></script>
+  <link rel="stylesheet" href="../../css/site.css?v=46">
+  <link rel="stylesheet" href="../../css/listing.css?v=37">
+  <link rel="stylesheet" href="../../css/transfer-picker.css?v=37">
+  <link rel="stylesheet" href="../../css/private-transfers.css?v=46">
+  <script defer src="../../js/shared.js?v=46"></script>
+  <script defer src="../../js/controls.js?v=37"></script>
+  <script defer src="../../js/translations.js?v=46"></script>
+  <script defer src="../../js/i18n.js?v=38"></script>
+  <script defer src="../../js/journeys.js?v=38"></script>
+  <script defer src="../../js/navigation.js?v=46"></script>
   <script defer src="../../vendor/lenis.min.js"></script>
-  <script defer src="../../js/scroll.js"></script>
+  <script defer src="../../js/scroll.js?v=37"></script>
+  <script defer src="../../js/locations.js?v=37"></script>
   <script defer src="../../vendor/embla-carousel.umd.js"></script>
-  <script defer src="../../js/transfer-routes.js?v=4"></script>
-  <script defer src="../../js/experiences.js?v=9"></script>
-  <script defer src="../../js/listing.js?v=9"></script>
+  <script defer src="../../js/experiences.js?v=38"></script>
+  <script defer src="../../js/transfer-picker.js?v=38"></script>
+  <script defer src="../../js/transfer.js?v=37"></script>
+  <script defer src="../../js/transfer-routes.js?v=37"></script>
+  <script defer src="../../js/transfer-catalog.js?v=37"></script>
+  <script defer src="../../js/booking-config.js?v=37"></script>
+  <script defer src="../../js/transfer-plan.js?v=37"></script>
+  <script defer src="../../js/transfer-destinations.js?v=38"></script>
+  <script defer src="../../js/private-transfers.js?v=37"></script>
 </head>
 <body id="top" data-collection="transfers" data-origin="Split">
 <a href="#main" class="skip">Skip to content</a>
@@ -34,67 +46,55 @@
 </header>
 <div id="veil"></div>
 <main id="main">
-  <div class="page-banner">
-    <img class="cover" src="../../images/split-bell-tower.webp" alt="" width="1600" height="1067" fetchpriority="high">
-    <h1>Private transfers from Split</h1>
-  </div>
-
-  <div class="collection">
-    <div class="wrap journal-intro editorial-copy text-center">
-      <p class="lead">Dubrovnik is about three hours by car from Split. Allow five and there’s time for a walk beneath the walls of Ston and a plate of oysters by the bay.</p>
-      <p class="lead">Compare <a class="inline-link" href="#direct-transfers">direct&nbsp;transfers</a> and <a class="inline-link" href="#airport-transfers">airport&nbsp;transfers</a>, or <a class="inline-link" href="../../booking.html?from=Split">plan your own route</a>. Add a return journey with its own date and stops when you request a quote.</p>
+  <section class="drive-hero" aria-labelledby="main-title">
+    <img class="cover" src="../../images/split-riva.webp" alt="" fetchpriority="high">
+    <div class="drive-copy wrap">
+      <a class="drive-back" href="../index.html" data-travel><i data-icon="left"></i>Private transfers</a>
+      <h1 id="main-title">Split</h1>
+      <p></p>
     </div>
+    <form class="drive-bar wrap" id="compare-transfers" action="../../booking.html" method="get" aria-label="Find a private transfer" autocomplete="off" hidden></form>
+  </section>
 
-    <section class="collection-guide journey-row" aria-labelledby="guide-title">
-      <div class="wrap flex items-center justify-between gap-4">
-        <h2 id="guide-title">Planning your transfer from Split</h2>
-      </div>
-      <div class="trip-viewport" id="guide-cards">
-        <div class="trip-track">
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../../images/split-peristyle.webp" alt="The Peristyle of Diocletian’s Palace in Split" loading="lazy"></div>
-            <h3>Pick-up in the old town</h3>
-            <p>If you’re staying inside Diocletian’s Palace, send us your address. We’ll arrange to meet just outside the pedestrian lanes, usually a few minutes’ walk from your door.</p>
-          </article>
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../../images/split-riva.webp" alt="The palm-lined waterfront in Split" loading="lazy"></div>
-            <h3>At the ferry port</h3>
-            <p>Tell us which island you’re coming from and when your ferry is due in Split. Your driver will meet you at the gate for your boat and help with your bags.</p>
-          </article>
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../../images/coast-drive.webp" alt="A private car on the Adriatic coast road" loading="lazy"></div>
-            <h3>Arriving at Split Airport</h3>
-            <p>We track your flight and adjust your pick-up if you land late. Your fare covers waiting time at the airport as long as you travel the same day.</p>
-          </article>
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../../images/krka-skradinski-buk.webp" alt="A waterfall and stone mill at Skradinski Buk" loading="lazy"></div>
-            <h3>Time for a stop at Krka</h3>
-            <p>The direct drive to Zadar takes about an hour and 45 minutes. Allow five hours for the journey via Krka and you’ll have up to three hours to explore the waterfalls.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+  <section class="wrap city-routes" aria-labelledby="routes-title">
+    <div class="routes-heading">
+      <h2 id="routes-title">Transfers from Split</h2>
+      <div class="route-filters" role="group" aria-label="Filter transfers"></div>
+    </div>
+    <p id="route-count" class="sr-only" aria-live="polite"></p>
+    <div class="ride-grid" id="route-list"></div>
+    <a class="book-link" data-travel href="../../booking.html?from=Split">Plan another route from Split<i data-icon="arrow"></i></a>
+  </section>
 
-    <section class="section wrap" aria-labelledby="trips-title">
-      <h2 id="trips-title">Transfers with a sightseeing stop</h2>
-      <div class="trip-grid grid">
-        <div id="trip-detail" class="wrap" hidden tabindex="-1" aria-label="Journey details" role="region"></div>
+  <section class="collection-guide journey-row" aria-labelledby="guide-title">
+    <div class="wrap flex items-center justify-between gap-4">
+      <h2 id="guide-title">Planning your transfer from Split</h2>
+    </div>
+    <div class="trip-viewport" id="guide-cards">
+      <div class="trip-track">
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../../images/split-peristyle.webp" alt="The Peristyle of Diocletian’s Palace in Split" loading="lazy"></div>
+          <h3>Pick-up in the old town</h3>
+          <p>If you’re staying inside Diocletian’s Palace, send us your address. We’ll arrange to meet just outside the pedestrian lanes, usually a few minutes’ walk from your door.</p>
+        </article>
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../../images/split-riva.webp" alt="The palm-lined waterfront in Split" loading="lazy"></div>
+          <h3>At the ferry port</h3>
+          <p>Tell us which island you’re coming from and when your ferry is due in Split. Your driver will meet you at the gate for your boat and help with your bags.</p>
+        </article>
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../../images/coast-drive.webp" alt="A private car on the Adriatic coast road" loading="lazy"></div>
+          <h3>Arriving at Split Airport</h3>
+          <p>We track your flight and adjust your pick-up if you land late. Your fare covers waiting time at the airport as long as you travel the same day.</p>
+        </article>
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../../images/krka-skradinski-buk.webp" alt="A waterfall and stone mill at Skradinski Buk" loading="lazy"></div>
+          <h3>Time for a stop at Krka</h3>
+          <p>The direct drive to Zadar takes about an hour and 45 minutes. Allow five hours for the journey via Krka and you’ll have up to three hours to explore the waterfalls.</p>
+        </article>
       </div>
-      <noscript><a class="text-link" href="https://croatia-tour-packages.com/croatia-private-transfers/from-split/">Explore transfers from Split<i data-icon="next"></i></a></noscript>
-    </section>
-
-    <section class="journey-row section" id="direct-transfers" aria-labelledby="direct-title" hidden>
-      <div class="wrap flex items-center justify-between gap-4">
-        <h2 id="direct-title">Direct transfers</h2>
-      </div>
-    </section>
-
-    <section class="journey-row section" id="airport-transfers" aria-labelledby="airport-title" hidden>
-      <div class="wrap flex items-center justify-between gap-4">
-        <h2 id="airport-title">Airport transfers</h2>
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
 
   <section class="wrap faq section grid" aria-labelledby="faq-title">
     <div class="faq-sticky">
@@ -149,6 +149,7 @@
     <h2 id="more-title">More ways to explore Croatia</h2>
     <div class="collection-links grid"></div>
   </nav>
+  <noscript><p class="wrap section">For private transfers from split, please <a class="inline-link" href="../../contact.html">contact our team</a>.</p></noscript>
 </main>
 <footer>
   <div class="wrap">

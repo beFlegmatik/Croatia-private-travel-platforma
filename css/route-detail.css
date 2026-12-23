@@ -1,0 +1,273 @@
+[data-route] {
+  --hero-height:clamp(420px,50svh,540px);
+  --ride-gap:clamp(34px,3.8vw,64px);
+  --ride-form:clamp(328px,25vw,384px);
+}
+[data-route] .drive-hero {
+  min-height:var(--hero-height);padding-block:112px 46px;margin:0;
+}
+[data-route] .drive-hero::before {
+  background:linear-gradient(180deg,#060b2594,transparent 50%),
+    linear-gradient(90deg,#060b25b8,#060b2575 42%,#060b250c 86%);
+}
+[data-route] .drive-copy {padding:0 calc(var(--ride-form) + var(--ride-gap)) 0 0}
+[data-route] .drive-copy h1 {font-size:clamp(46px,4.65vw,76px);max-width:23ch;line-height:1.04;overflow-wrap:anywhere}
+[data-route] .drive-copy p {font-size:clamp(17px,1.3vw,20px);max-width:54ch;margin-top:16px;line-height:1.5}
+.drive-copy .ride-facts {margin-top:18px;color:inherit;gap:24px;font-size:15px;flex-wrap:wrap}
+.drive-copy .ride-facts svg {font-size:18px}
+.view-photos {display:inline-flex;align-items:center;gap:8px;min-height:40px;text-decoration:underline;text-underline-offset:5px}
+.route-layout {
+  display:grid;grid-template-columns:minmax(0,1fr) var(--ride-form);gap:var(--ride-gap);
+  align-items:start;padding-bottom:var(--ride-gap);
+}
+.ride-sidebar {
+  position:sticky;z-index:3;grid-column:2;grid-row:1;align-self:start;width:100%;
+  top:min(94px,calc(100svh - var(--form-height,410px) - 16px));
+  margin-top:calc(120px - var(--hero-height));
+}
+#ride-booking {
+  padding:8px clamp(18px,1.45vw,22px) 15px;border-radius:var(--panel-radius);background:#fffefa;
+  box-shadow:0 12px 40px #060b2512,0 1px 5px #060b2509;
+}
+.ride-assurance {text-align:center;text-wrap:balance;margin-top:10px;font-size:13px;color:var(--muted)}
+.ride-total {display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px 0;border-top:1px solid var(--line)}
+.ride-total p {line-height:1.2;font-size:15px;white-space:nowrap}
+.ride-total strong {font:400 29px/1.1 var(--font-display);letter-spacing:-.05em}
+.ride-total small {font-size:13px;color:var(--muted)}
+#ride-booking .field,.car-select {
+  width:100%;text-align:left;display:grid;align-items:center;gap:1px 10px;
+  min-height:52px;grid-template-columns:auto minmax(0,1fr);padding-block:6px;
+}
+#ride-booking .field::before {inset:2px -10px}
+#ride-booking .field>svg,.car-select>svg {grid-area:1/1/3/2;font-size:17px;position:relative;stroke-width:1.45}
+#ride-booking .field-label,.car-select span {font-size:12px;letter-spacing:0;font-weight:500;color:var(--muted)}
+#ride-booking .field-value,.car-select strong {
+  display:block;font-size:15px;line-height:1.3;font-weight:500;letter-spacing:-.015em;color:var(--ink);
+  text-overflow:ellipsis;
+}
+.ride-when,#ride-booking #guest-button,.car-select {border-top:1px solid var(--line)}
+.ride-places {position:relative;padding-right:48px}
+.ride-places .swap {position:absolute;right:0;top:calc(50% - 19px);width:38px;height:38px}
+.ride-places .swap svg {transform:rotate(90deg)}
+.ride-places #to-button {border-top:1px solid var(--line)}
+.ride-when {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
+.car-select {position:relative;cursor:pointer}
+.car-select span {grid-column:2}.car-select strong {grid-area:2/2;white-space:nowrap;overflow:hidden}
+.car-select>svg:last-child {grid-area:1/3/3/4;pointer-events:none}
+.car-select:focus-within {outline:1px solid var(--bay);outline-offset:3px;border-radius:5px}
+#ride-booking .btn {width:100%;margin-top:10px;min-height:45px;padding-block:8px}
+#ride-hint {font-size:14px;margin:6px 0;color:var(--bay)}
+#ride-booking .pickup-fares {padding:0 0 12px}
+.ride-dock {
+  position:fixed;inset:auto 0 0;z-index:16;background:var(--paper);box-shadow:0 -4px 26px #060b250e;
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+.ride-dock .wrap {display:flex;align-items:center;gap:26px;padding-block:12px}
+.dock-route {display:grid;min-width:0;margin-right:auto;font-size:18px;font-weight:550;letter-spacing:-.02em}
+.dock-route span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-route small {font-size:13px;font-weight:450;color:var(--muted)}
+.ride-dock strong {font:400 29px/1.05 var(--font-display);letter-spacing:-.04em}
+.ride-dock .btn {min-height:46px;padding-inline:30px;flex-shrink:0}
+.ride-dock .btn svg {margin-left:10px;font-size:18px}
+html:has(.ride-dock:not([hidden])) {scroll-padding-bottom:84px}
+[data-route]:has(.ride-dock:not([hidden])) .whatsapp-float {--chat-bottom:90px}
+
+.ride-dock .inline-link {font-size:14px;padding-block:10px}
+.ride-dock strong {white-space:nowrap}
+#ride-booking .extras-jump {
+  display:flex;justify-content:center;align-items:center;gap:8px;font-size:13px;
+  min-height:38px;margin-bottom:-8px;text-decoration:underline;text-underline-offset:4px;
+}
+
+/* Place the arrival guidance alongside a different photograph from the hero. */
+.ride-story {grid-column:1;grid-row:1;min-width:0;container:story / inline-size}
+[data-route] main h2 {margin-bottom:26px;font-size:clamp(34px,2.95vw,48px);text-wrap:balance;overflow-wrap:anywhere}
+.ride-guide {
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;
+  gap:clamp(26px,3.8cqi,54px);padding-top:var(--ride-gap);
+}
+.ride-guide:has(.ride-gallery[hidden]) {grid-template-columns:1fr}
+.ride-gallery {position:relative;align-self:stretch;min-height:clamp(310px,42cqi,455px);border-radius:var(--panel-radius);overflow:hidden}
+.ride-gallery button {position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in}
+.ride-gallery img {filter:saturate(.9)}
+.ride-gallery img[src$="split-peristyle.webp"] {filter:saturate(.65)}
+.ride-gallery button:focus-visible {outline:3px solid white;outline-offset:-6px}
+.ride-gallery button>span {
+  position:absolute;bottom:15px;right:15px;display:flex;align-items:center;gap:4px;
+  background:var(--paper);color:var(--ink);border-radius:6px;padding:9px 13px;font-size:13px;font-weight:550;
+}
+.ride-gallery button>span svg {font-size:16px;margin-right:3px}
+.ride-gallery small {font-size:inherit}
+.ride-links {display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:18px;font-size:15px;font-weight:500}
+.ride-links a {padding-block:8px}
+.route-stages li {display:grid;grid-template-columns:minmax(0,1fr) auto;position:relative;padding-left:28px;column-gap:8px}
+.route-stages li+li {margin-top:22px}
+.route-stages li:not(:last-child)::after {
+  content:"";position:absolute;top:10px;bottom:-32px;left:6px;border-left:1px solid #bca88c;
+}
+.route-stages li::before {
+  content:"";position:absolute;top:4px;left:0;width:13px;height:13px;
+  background:var(--paper);border:3px solid var(--ink);border-radius:50%;z-index:1;box-shadow:0 0 0 4px var(--paper);
+}
+.route-stages li:last-child::before {background:var(--ink)}
+.route-stages li:not(:first-child,:last-child)::before {background:#caab78;border-width:2px}
+.route-stages span {grid-column:1;font-size:13px;color:var(--muted)}
+.route-stages strong {grid-column:1;line-height:1.25;font-size:clamp(18px,1.45vw,23px);font-weight:550;letter-spacing:-.02em;overflow-wrap:anywhere}
+.route-stages time {grid-area:1/2/3/3;align-self:center;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}
+.route-stages p {grid-column:1/-1;color:var(--muted);max-width:56ch;margin-top:7px;line-height:1.55;text-wrap:pretty}
+.ride-story .add-ons {padding:0;margin-top:var(--ride-gap)}
+.ride-story .add-ons legend {font:400 30px/1.1 var(--font-display);letter-spacing:-.025em}
+.route-chart {margin-top:var(--ride-gap);background:var(--ink);color:var(--paper);border-radius:var(--panel-radius);overflow:hidden}
+.ride-story .map-preview {height:clamp(310px,min(29vw,48svh),475px);border-radius:0}
+.route-chart figcaption {display:grid;grid-template-columns:1fr 1fr;padding-block:19px}
+.route-chart figcaption>span {display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 15px}
+.route-chart figcaption>span+span {border-left:1px solid #ffffff47}
+.route-chart figcaption svg {grid-area:1/1/3/2;font-size:24px;color:#ddc8a9}
+.route-chart figcaption span span {font-size:13px;color:#d9e3e5}
+.route-chart figcaption strong {font-weight:550;font-size:18px}
+
+@container story (max-width:560px) {
+  .ride-guide {grid-template-columns:1fr;gap:22px}
+  .ride-gallery {min-height:0;aspect-ratio:1.75}
+}
+
+/* Fares and capacity share one selection with the booking form. */
+.ride-fleet {background:var(--stone);padding-block:clamp(42px,4.6vw,82px);scroll-margin-top:-12px}
+.fleet-layout {display:grid;grid-template-columns:minmax(410px,1fr) 1.15fr;align-items:center;gap:8%}
+[data-route] .ride-fleet h2 {margin-bottom:12px}
+.fleet-layout p {color:var(--muted);text-wrap:pretty;max-width:48ch}
+.fleet-options {margin-top:24px;border-bottom:1px solid var(--line-strong)}
+.fleet-options button {
+  display:grid;align-items:center;width:100%;grid-template-columns:auto minmax(0,1fr) auto auto;
+  gap:4px 14px;padding:18px 0;text-align:left;border-top:1px solid var(--line);
+}
+.fleet-options button:first-child {border-color:var(--line-strong)}
+.fleet-check {display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1px solid var(--field-border);color:transparent;font-size:14px}
+.fleet-options button:enabled:hover .fleet-check {border-color:var(--ink)}
+.fleet-options [aria-pressed=true] .fleet-check {background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fleet-name {font-size:clamp(16px,1.32vw,20px);letter-spacing:-.015em}
+.fleet-options [aria-pressed=true] .fleet-name {font-weight:550}
+.fleet-size {display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.fleet-size span+span {padding-left:10px;border-left:1px solid var(--line-strong)}
+.fleet-fare {text-align:right;font-size:18px;font-weight:550;min-width:4em;letter-spacing:-.025em}
+.fleet-options button:disabled {opacity:.72}
+.fleet-options button:disabled .fleet-fare {font-size:14px;font-weight:450}
+.fleet-preview {text-align:center;min-width:0;mix-blend-mode:multiply}
+.fleet-preview div {
+  aspect-ratio:805/489;width:min(100%,520px);margin-inline:auto;
+  background:url(../images/booking-fleet.webp) 0 0/200% 200% no-repeat;
+}
+.fleet-preview strong {display:block;font:400 clamp(25px,2vw,34px)/1.14 var(--font-display);letter-spacing:-.03em}
+.fleet-preview span {display:block;margin-top:6px;color:var(--muted);font-size:15px}
+.ride-after {padding-block:var(--section-gap)}
+.other-rides {margin-bottom:var(--section-gap)}
+.other-rides .ride-grid {grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+@media(min-width:768px) {
+  .other-rides {display:grid;grid-template-columns:1fr 1.8fr;gap:6%}
+  .other-rides .ride {--photo:34%;padding:22px 0 22px calc(var(--photo) + 4%);min-height:clamp(184px,15vw,260px);justify-content:center}
+  .other-rides .ride-details {flex:none}
+  .other-rides .ride-image {position:absolute;inset:22px auto 22px 0;width:var(--photo);aspect-ratio:auto}
+  .other-rides .ride h3 {margin-top:0}
+  .other-rides .ride-footer {margin:8px 0 0}
+  .ride-practical>section:first-child {position:sticky;top:104px;align-self:start}
+}
+.ride-practical {display:grid;grid-template-columns:1fr 1.25fr;gap:6%}
+.ride-practical .included {display:grid;grid-template-columns:1fr;gap:16px}
+.ride-practical .included li {gap:16px}
+.ride-practical .included svg {font-size:21px;stroke-width:1.45;color:var(--ink)}
+.route-questions .book-link {margin-top:16px}
+.ride-lightbox {
+  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+  color:var(--paper);background:#060b25f7;padding:0 var(--gutter);border:0;
+}
+.ride-lightbox[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.ride-lightbox::backdrop {background:var(--ink)}
+html:has(.ride-lightbox[open]) {overflow:hidden}
+.photo-heading,.photo-switch {display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:78px}
+.photo-heading {font:400 clamp(22px,2.1vw,38px)/1.15 var(--font-display);letter-spacing:-.03em}
+.photo-main {width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom;user-select:none}
+.photo-switch {justify-content:center;padding-bottom:env(safe-area-inset-bottom);font-variant-numeric:tabular-nums}
+.ride-lightbox button {display:grid;place-items:center;min-width:48px;min-height:48px;font-size:26px}
+.ride-lightbox button:hover {color:#ddc8a9}
+@media(prefers-reduced-motion:no-preference) {
+  .ride-dock:not([hidden]) {animation:show-ride .32s var(--curve)}
+  @keyframes show-ride {from {transform:translateY(100%)}}
+  .ride-gallery img {transition:transform .65s var(--curve)}
+  .ride-gallery button:hover img {transform:scale(1.05)}
+}
+
+@media (max-width:1179px) {
+  .fleet-layout {gap:4%}
+  .fleet-options button {grid-template-columns:auto minmax(0,1fr) auto;padding-block:12px}
+  .fleet-size {grid-area:2/2}
+  .fleet-check {grid-area:1/1/3/2}
+  .fleet-fare {grid-area:1/3/3/4}
+}
+@media (max-width:900px) {
+  .ride-dock .dock-route {display:none}
+  .ride-dock .wrap {gap:14px;padding-block:9px}
+  .ride-dock strong {order:-1;margin-right:auto;font-size:25px}
+  .ride-dock .btn {padding-inline:22px;gap:6px}
+  [data-route] .whatsapp-float {display:none}
+  [data-route] .drive-hero {padding:0;min-height:0;background:var(--ink)}
+  [data-route] .drive-hero>.cover,[data-route] .drive-hero::before {height:100%}
+  [data-route] .drive-hero::before {
+    background:linear-gradient(180deg,#060b2566,#060b254d),linear-gradient(90deg,#060b258c,#060b2533);
+  }
+  [data-route] .drive-copy {padding:92px 0 58px;height:auto;justify-content:center}
+  [data-route] .drive-copy h1 {font-size:clamp(36px,9vw,54px);max-width:21ch}
+  [data-route] .drive-copy p {font-size:16px;margin-top:12px}
+  .drive-copy .ride-facts {font-size:14px;gap:18px;margin-top:14px}
+  .drive-copy .ride-facts svg {font-size:16px}
+  .route-layout {display:flex;flex-direction:column;gap:0;align-items:stretch}
+  .ride-sidebar {position:relative;top:auto;margin-top:-30px;align-self:stretch}
+  #ride-booking {padding:8px 20px 14px}
+  .ride-total {padding-block:12px 0}
+  .ride-total strong {font-size:30px}
+  #ride-booking .btn {min-height:48px;margin-top:9px}
+  [data-route] main h2 {font-size:32px;margin-bottom:20px}
+  .route-chart figcaption>span {gap:2px 8px}
+  .route-chart figcaption svg {font-size:19px}
+  .route-chart figcaption strong {font-size:16px}
+  .route-chart figcaption span span {font-size:12px}
+  .ride-story .map-preview {height:clamp(250px,60vw,390px)}
+  .ride-practical {grid-template-columns:1fr 1.45fr;gap:5%}
+  .fleet-layout {grid-template-columns:1.08fr 1fr}
+}
+@media (max-width:767px) {
+  .other-rides .ride-grid {border:0;gap:25px;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+  .other-rides .ride-image {aspect-ratio:2}
+  .ride-practical,.fleet-layout {grid-template-columns:minmax(0,1fr);gap:0}
+  .ride-practical .included {grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+  .ride-practical .included li {gap:10px;font-size:15px}
+  .route-questions {margin-top:44px}
+  .fleet-preview div {max-width:365px}
+  .fleet-preview {margin-top:14px}
+  .fleet-size {font-size:13px}
+  .fleet-options button {column-gap:10px}
+}
+@media(max-width:600px) {
+  .ride-story .adjust output {min-width:28px}
+  .ride-story .extra-row {gap:8px}
+  .ride-story .extra-row small {font-size:13px}
+  .ride-dock .wrap {gap:10px}
+  .ride-dock .btn {padding-inline:18px}
+  .ride-dock .btn svg {margin:0}
+}
+@media(max-width:440px) {
+  [data-route] .drive-copy .ride-facts {gap:12px;font-size:13px}
+  [data-route] .drive-copy {padding-block:82px 44px}
+  .view-photos {gap:5px}
+  #ride-booking {padding-inline:17px}
+  .ride-practical .included {grid-template-columns:1fr}
+  .fleet-size {gap:6px}
+  .fleet-size span+span {padding-left:6px}
+}
+@media(max-width:370px) {
+  #ride-booking .ride-when .field {grid-template-columns:1fr}
+  .ride-when svg,.ride-dock .btn svg {display:none}
+  .ride-total small {font-size:12px}
+  .ride-dock strong {font-size:21px}
+  .ride-dock .btn {padding-inline:12px;font-size:14px}
+  .fleet-size {flex-wrap:wrap;row-gap:0}
+}

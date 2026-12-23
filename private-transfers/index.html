@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060a26">
+  <meta name="theme-color" content="#060b25">
   <title>Private transfers in Croatia | Croatia Private Travel</title>
   <meta name="description" content="Compare private transfers across Croatia. Choose a direct drive or a sightseeing stop and arrange your return journey in the same request.">
   <meta name="referrer" content="no-referrer">
@@ -11,18 +11,29 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="../images/favicon.svg">
   <link rel="stylesheet" href="../css/tailwind.css">
-  <link rel="stylesheet" href="../css/site.css">
-  <link rel="stylesheet" href="../css/listing.css?v=4">
-  <script defer src="../js/shared.js"></script>
-  <script defer src="../js/journeys.js?v=9"></script>
-  <script defer src="../js/navigation.js?v=9"></script>
+  <link rel="stylesheet" href="../css/site.css?v=46">
+  <link rel="stylesheet" href="../css/listing.css?v=37">
+  <link rel="stylesheet" href="../css/transfer-picker.css?v=37">
+  <link rel="stylesheet" href="../css/private-transfers.css?v=46">
+  <script defer src="../js/shared.js?v=46"></script>
+  <script defer src="../js/controls.js?v=37"></script>
+  <script defer src="../js/translations.js?v=46"></script>
+  <script defer src="../js/i18n.js?v=38"></script>
+  <script defer src="../js/journeys.js?v=38"></script>
+  <script defer src="../js/navigation.js?v=46"></script>
   <script defer src="../vendor/lenis.min.js"></script>
-  <script defer src="../js/scroll.js"></script>
+  <script defer src="../js/scroll.js?v=37"></script>
+  <script defer src="../js/locations.js?v=37"></script>
   <script defer src="../vendor/embla-carousel.umd.js"></script>
-  <script defer src="../js/experiences.js?v=9"></script>
-  <script defer src="../js/transfer-routes.js?v=4"></script>
-  <script defer src="../js/transfer-catalog.js?v=4"></script>
-  <script defer src="../js/listing.js?v=9"></script>
+  <script defer src="../js/experiences.js?v=38"></script>
+  <script defer src="../js/transfer-picker.js?v=38"></script>
+  <script defer src="../js/transfer.js?v=37"></script>
+  <script defer src="../js/transfer-routes.js?v=37"></script>
+  <script defer src="../js/transfer-catalog.js?v=37"></script>
+  <script defer src="../js/booking-config.js?v=37"></script>
+  <script defer src="../js/transfer-plan.js?v=37"></script>
+  <script defer src="../js/transfer-destinations.js?v=38"></script>
+  <script defer src="../js/private-transfers.js?v=37"></script>
 </head>
 <body id="top" data-collection="transfers">
 <a href="#main" class="skip">Skip to content</a>
@@ -35,66 +46,50 @@
 </header>
 <div id="veil"></div>
 <main id="main">
-  <div class="page-banner">
-    <img class="cover" src="../images/coast-drive.webp" alt="" width="1536" height="1024" fetchpriority="high">
-    <h1>Private transfers in Croatia</h1>
-  </div>
-
-  <div class="collection">
-    <div class="wrap journal-intro editorial-copy text-center">
-      <p class="lead">Compare routes between cities, hotels and airports. Go straight there, stop to explore or take a different route on the way back. Prices are <a class="inline-link" href="#included">per vehicle</a>.</p>
-      <form id="compare-transfers" action="../booking.html" method="get" aria-label="Compare private transfers" hidden>
-        <label>Pick-up
-          <select name="from" required><option value="">Choose a place</option></select>
-          <i data-icon="chevron"></i>
-        </label>
-        <label>Drop-off
-          <select name="to" required><option value="">Choose a place</option></select>
-          <i data-icon="chevron"></i>
-        </label>
-        <button type="submit" class="btn dark"><span class="btn-track"><span>See options</span></span></button>
-      </form>
-      <p class="transfer-links"><a class="inline-link" href="from-split/index.html">Transfers from Split</a> or <a class="inline-link" href="../booking.html">request a custom route</a></p>
+  <section class="drive-hero" aria-labelledby="main-title">
+    <img class="cover" src="../images/coast-drive.webp" alt="" fetchpriority="high">
+    <div class="drive-copy wrap">
+      <h1 id="main-title">Private transfers</h1>
+      <p>Your own driver between cities, airports and ferry ports. Travel direct or stop to explore along the way.</p>
     </div>
+    <form class="drive-bar wrap" id="compare-transfers" action="../booking.html" method="get" aria-label="Find a private transfer" autocomplete="off" hidden></form>
+  </section>
 
-    <section class="collection-guide journey-row" aria-labelledby="guide-title">
-      <div class="wrap flex items-center justify-between gap-4">
-        <h2 id="guide-title">Where to stop on your transfer</h2>
-      </div>
-      <div class="trip-viewport" id="guide-cards">
-        <div class="trip-track">
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../images/oysters.webp" alt="Fresh oysters from the bay at Ston" loading="lazy"></div>
-            <h3>Lunch in Ston</h3>
-            <p>The coastal transfer from Split to Dubrovnik takes about five hours, including 90 minutes in Ston. Walk past the salt pans and try the local oysters. We can allow extra time for a wine tasting on the Pelješac peninsula.</p>
-          </article>
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../images/blagaj-tekke.webp" alt="Blagaj Tekke beneath the cliff at the source of the Buna" loading="lazy"></div>
-            <h3>Mostar and the Buna spring</h3>
-            <p>Take the inland route to Dubrovnik through Bosnia and Herzegovina. Spend up to two hours in Mostar, then visit the riverside dervish house at Blagaj. Allow around nine hours for the journey, depending on the border crossings.</p>
-          </article>
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../images/plitvice-lakes.webp" alt="Forested lakes at Plitvice" loading="lazy"></div>
-            <h3>Three hours at Plitvice Lakes</h3>
-            <p>Walk the lakeside paths at Plitvice on your way north from Split. With three hours in the park, the transfer to Zagreb takes about eight hours in all. Allow ten hours for Ljubljana or ten and a half for Rovinj.</p>
-          </article>
-          <article class="editorial-copy" tabindex="0">
-            <div class="trip-image"><img src="../images/krka-waterfalls.webp" alt="Water flowing over the terraces at Skradinski Buk" loading="lazy"></div>
-            <h3>Split to Zadar via Krka</h3>
-            <p>A five-hour transfer from Split to Zadar gives you up to three hours at Krka National Park. Walk the loop around Skradinski Buk, stopping at the old watermills and the viewpoints above the falls before you continue up the coast.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+  <section class="wrap cities" aria-labelledby="destinations-title">
+    <h2 id="destinations-title">Private transfers to Croatia’s most popular destinations</h2>
+    <div id="destinations"></div>
+    <a class="book-link" data-travel href="../booking.html">Request a different route<i data-icon="arrow"></i></a>
+  </section>
 
-    <section class="section wrap" aria-labelledby="trips-title">
-      <h2 id="trips-title">Private transfers from Split</h2>
-      <div class="trip-grid grid">
-        <div id="trip-detail" hidden tabindex="-1" aria-label="Journey details" role="region"></div>
+  <section class="collection-guide journey-row" aria-labelledby="guide-title">
+    <div class="wrap flex items-center justify-between gap-4">
+      <h2 id="guide-title">Where to stop on your transfer</h2>
+    </div>
+    <div class="trip-viewport" id="guide-cards">
+      <div class="trip-track">
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../images/oysters.webp" alt="Fresh oysters from the bay at Ston" loading="lazy"></div>
+          <h3><a href="route/index.html?route=split-to-dubrovnik-via-ston" data-travel>Split to Dubrovnik via Ston</a></h3>
+          <p>The coastal transfer from Split to Dubrovnik takes about five hours, including 90 minutes in Ston. Walk past the salt pans and try the local oysters. We can allow extra time for a wine tasting on the Pelješac peninsula.</p>
+        </article>
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../images/blagaj-tekke.webp" alt="Blagaj Tekke beneath the cliff at the source of the Buna" loading="lazy"></div>
+          <h3><a href="route/index.html?route=split-to-dubrovnik-via-mostar" data-travel>Split to Dubrovnik via Mostar &amp; Blagaj</a></h3>
+          <p>Take the inland route to Dubrovnik through Bosnia and Herzegovina. Spend up to two hours in Mostar, then visit the riverside dervish house at Blagaj. Allow around nine hours for the journey, depending on the border crossings.</p>
+        </article>
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../images/plitvice-lakes.webp" alt="Forested lakes at Plitvice" loading="lazy"></div>
+          <h3><a href="route/index.html?route=split-to-zagreb-via-plitvice" data-travel>Split to Zagreb via Plitvice Lakes</a></h3>
+          <p>Walk the lakeside paths at Plitvice on your way north from Split. With three hours in the park, the transfer to Zagreb takes about eight hours in all. Allow ten hours for Ljubljana or ten and a half for Rovinj.</p>
+        </article>
+        <article class="editorial-copy" tabindex="0">
+          <div class="trip-image"><img src="../images/krka-waterfalls.webp" alt="Water flowing over the terraces at Skradinski Buk" loading="lazy"></div>
+          <h3><a href="route/index.html?route=split-to-zadar-via-krka" data-travel>Split to Zadar via Krka Waterfalls</a></h3>
+          <p>A five-hour transfer from Split to Zadar gives you up to three hours at Krka National Park. Walk the loop around Skradinski Buk, stopping at the old watermills and the viewpoints above the falls before you continue up the coast.</p>
+        </article>
       </div>
-      <noscript><a class="text-link" href="https://croatia-tour-packages.com/croatia-private-transfers/">Explore private transfers<i data-icon="next"></i></a></noscript>
-    </section>
-  </div>
+    </div>
+  </section>
 
   <section class="wrap faq section grid" aria-labelledby="faq-title">
     <div class="faq-sticky">
@@ -119,7 +114,7 @@
       <h3>Planning your transfer</h3>
       <details name="faq">
         <summary>Can I arrange the return transfer too?</summary>
-        <div><p>Yes. Choose your first route, then select “Add a return transfer”. You can change the pick-up and drop-off, choose a different stop and request both journeys together.</p></div>
+        <div><p>Yes. Choose your first route and select “Next step” to see return options. You can change the date or add a different stop on the way back.</p></div>
       </details>
       <details name="faq" open>
         <summary>Can we travel directly without a stop?</summary>
@@ -153,6 +148,7 @@
     <h2 id="more-title">More ways to explore Croatia</h2>
     <div class="collection-links grid"></div>
   </nav>
+  <noscript><p class="wrap section">For private transfers in croatia, please <a class="inline-link" href="../contact.html">contact our team</a>.</p></noscript>
 </main>
 <footer>
   <div class="wrap">

@@ -189,11 +189,8 @@ function setupRelatedTrips() {
 }
 
 function setupRequests() {
-  const planLink = $('.nav-end .plan');
-  planLink.querySelector('.btn-track > span').textContent = 'Plan this tour';
-  setIcons(planLink);
   const href = sitePath + 'booking.html?trip=' + encodeURIComponent(journey.id);
-  const links = [planLink, ...$$('[data-request]')];
+  const links = $$('[data-request]');
   for (const link of links) link.href = href;
   setupTourExtras(journey, links);
 }

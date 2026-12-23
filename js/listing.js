@@ -49,60 +49,8 @@ if (location.hash.startsWith('#trip-')) {
   window.addEventListener('pageshow', () => showLinkedTrip(true), {once:true});
 }
 window.addEventListener('hashchange', () => showLinkedTrip());
-header.addEventListener('click', event => {
-  // Selecting the current fragment again will not fire hashchange.
-  const link = event.target.closest('.mega-panel .mega-links a');
-  if (link?.href === location.href && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    showLinkedTrip();
-  }
-});
-
-if (departureCity) {
-  const routes = transferRoutes
-    .filter(({from}) => from === departureCity || from === departureCity + ' Airport')
-    .map(route => ({
-      ...route, kind:'transfers', title:transferTitle(route),
-      path:'croatia-private-transfers/' + route.id + '/',
-      bookingQuery:new URLSearchParams({from:route.from,to:route.to})
-    }));
-  const airport = ({from,to}) => from.endsWith(' Airport') || to.endsWith(' Airport');
-  renderTrips($('#direct-transfers'), routes.filter(route => !airport(route)));
-  renderTrips($('#airport-transfers'), routes.filter(airport));
-}
 
 showOtherCollections(currentCollection);
 const guide = $('.collection-guide');
 if (guide) initCarousel(guide, 'guide');
 startScrolling();
-
-// Group the published transfers by endpoint so different stops share one search result.
-const compareTransfers = $('#compare-transfers');
-if (compareTransfers) {
-  const {from,to} = compareTransfers.elements;
-  const destinations = new Map();
-  function connect(a,b) {
-    if (!destinations.has(a)) destinations.set(a,new Set());
-    destinations.get(a).add(b);
-  }
-  for (const route of bookingTransfers) {
-    connect(route.from,route.to);
-    connect(route.to,route.from);
-  }
-  function fill(control,places) {
-    const current = control.value;
-    control.length = 1;
-    for (const name of [...places].sort((a,b) => a.localeCompare(b,'en'))) {
-      control.add(new Option(name,name));
-    }
-    if (places.has(current)) control.value = current;
-  }
-  function updateDestinations() {
-    fill(to,destinations.get(from.value) || new Set(destinations.keys()));
-  }
-  fill(from,new Set(destinations.keys()));
-  updateDestinations();
-  from.addEventListener('change',updateDestinations);
-  window.addEventListener('pageshow',updateDestinations);
-  compareTransfers.hidden = false;
-}

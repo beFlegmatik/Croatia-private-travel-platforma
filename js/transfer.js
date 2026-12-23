@@ -9,10 +9,27 @@ const fleet = [
 const maxPassengers = Math.max(...fleet.map(car => car.seats));
 const maxLuggage = Math.max(...fleet.map(car => car.bags));
 
+function validPickupTime(value) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+// Search bars show date and time together. Offer only slots for a vehicle that fits.
+function searchMode(form) {
+  return {
+    requireTime:true,
+    pickupOptions() {
+      const {from,to,date,guests,luggage} = form.elements;
+      const service = makeService({from:from.value,to:to.value,date:date.value,guests:+guests.value,luggage:+luggage.value});
+      return serviceQuote(service,0).pickups;
+    }
+  };
+}
+
 function setupTravelFields(bar, mode = {}) {
   const get = id => document.getElementById(id);
   const form = bar.querySelector('[name="from"]').form;
-  const {from, to, date} = form.elements;
+  const {from, to, date, time} = form.elements;
+  const combined = time && !get('time-field');
   const dateButton = get('date-button');
   const picker = setupTransferPicker(form, openCalendar, mode);
   window.addEventListener('resize',picker.refresh);
@@ -30,8 +47,9 @@ function setupTravelFields(bar, mode = {}) {
   const previousMonth = get('previous-month');
   const nextMonth = get('next-month');
   const dateError = get('date-error');
-  let cursor;
+  let cursor, calendarTarget;
   function earliestDate() {
+    if (calendarTarget) return calendarTarget.min;
     const today = todayISO();
     return mode.minDate > today ? mode.minDate : today;
   }
@@ -43,7 +61,8 @@ function setupTravelFields(bar, mode = {}) {
     const start = new Date(year,month,1,12);
     const offset = (start.getDay() + 6) % 7;
     const length = new Date(year,month + 1,0).getDate();
-    get('month').textContent = cursor.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    const locale = document.documentElement.lang === 'en' ? 'en-GB' : document.documentElement.lang;
+    get('month').textContent = cursor.toLocaleDateString(locale,{month:'long',year:'numeric'});
     previousMonth.disabled = localISO(start) <= min;
     days.replaceChildren();
     // Six fixed rows keep both month controls stationary between months.
@@ -66,8 +85,8 @@ function setupTravelFields(bar, mode = {}) {
         button.textContent = n;
         button.disabled = iso < min;
         button.tabIndex = n === cursor.getDate() ? 0 : -1;
-        button.setAttribute('aria-label',value.toLocaleDateString('en-GB',{dateStyle:'full'}));
-        button.setAttribute('aria-pressed',date.value === iso);
+        button.setAttribute('aria-label',value.toLocaleDateString(locale,{dateStyle:'full'}));
+        button.setAttribute('aria-pressed',(calendarTarget || date).value === iso);
         if (iso === today) button.setAttribute('aria-current','date');
         cell.append(button);
       }
@@ -90,12 +109,14 @@ function setupTravelFields(bar, mode = {}) {
     const last = new Date(year,month + 1,0).getDate();
     showMonth(new Date(year,month,Math.min(cursor.getDate(),last),12));
   }
-  function openCalendar(missing = false) {
+  function openCalendar(missing = false,target = null) {
+    calendarTarget = target;
+    get('clear-date').hidden = !!target || !(mode.flexible || mode.optionalDate) || !date.value;
     dateError.hidden = !missing;
     dateError.textContent = mode.minDate ? 'Choose a date on or after ' + formatDate(earliestDate()) + '.' : 'Please select your travel date.';
     if (missing) dateButton.setAttribute('aria-invalid','true');
-    showMonth(new Date((date.value || earliestDate()) + 'T12:00:00'));
-    picker.showDate();
+    showMonth(new Date(((target || date).value || earliestDate()) + 'T12:00:00'));
+    picker.showDate(target);
     focusDay();
   }
   dateButton.addEventListener('click', () => openCalendar());
@@ -117,15 +138,43 @@ function setupTravelFields(bar, mode = {}) {
     focusDay();
   });
   function displayDate() {
-    get('date-display').textContent = date.value ? formatDate(date.value) : mode.flexible ? 'Flexible' : 'Select date';
-    get('clear-date').hidden = !mode.flexible || !date.value;
+    const dateText = date.value ? formatDate(date.value) : mode.flexible ? 'Flexible' : 'Select date';
+    const display = get('date-display');
+    const full = !combined ? dateText : !date.value ? 'Select date & time' :
+      dateText + ' · ' + (time.value || 'Select time');
+    // Keep the time visible on narrow search bars. The calendar retains the year.
+    if (combined && dateButton.clientWidth < 222) {
+      const language = document.documentElement.lang;
+      const day = date.value && new Date(date.value + 'T12:00:00').toLocaleDateString(
+        language === 'en' ? 'en-GB' : language, {day:'numeric',month:'short'});
+      display.textContent = time.value && day ? day + ' · ' + time.value : day ? 'Select time' : 'Select date';
+      dateButton.setAttribute('aria-label','Date & time · ' + full);
+    } else {
+      display.textContent = full;
+      dateButton.removeAttribute('aria-label');
+    }
+    get('clear-date').hidden = !(mode.flexible || mode.optionalDate) || !date.value;
   }
   function selectDate(value) {
+    if (calendarTarget) {
+      const field = calendarTarget;
+      calendarTarget = null;
+      field.value = value;
+      field.button.querySelector('span').textContent = formatDate(value);
+      field.dispatchEvent(new Event('change',{bubbles:true}));
+      picker.close();
+      return;
+    }
+    if (mode.requireTime && value !== date.value && time.value) {
+      time.value = '';
+      time.dispatchEvent(new Event('change',{bubbles:true}));
+    }
     date.value = value;
     displayDate();
     dateButton.removeAttribute('aria-invalid');
-    picker.close();
     date.dispatchEvent(new Event('change', {bubbles:true}));
+    if (mode.requireTime && value) picker.showTime();
+    else picker.close();
   }
   get('clear-date').addEventListener('click', () => selectDate(''));
   days.addEventListener('click', event => {
@@ -133,47 +182,52 @@ function setupTravelFields(bar, mode = {}) {
     if (button && !button.disabled) selectDate(button.dataset.date);
   });
 
+  function auxiliaryPicker(button,field) {
+    field.button = button;
+    if (button.dataset.pick === 'date') openCalendar(false,field);
+    else picker.showTime(false,field);
+  }
+  if (combined) window.addEventListener('resize',displayDate);
+  window.addEventListener('site-language',() => { displayDate(); picker.refresh(); });
+  time?.addEventListener('change',displayDate);
   displayDate();
   window.addEventListener('pageshow', () => {
     picker.refresh();
-    if (date.value < todayISO()) date.value = '';
+    if (date.value < todayISO()) {
+      date.value = '';
+      if (combined) time.value = '';
+    }
     displayDate();
   });
   function validate() {
     if (!picker.validate()) return false;
-    if ((!mode.flexible && !date.value) || (date.value && date.value < earliestDate())) {
+    if ((!mode.flexible && !mode.optionalDate && !date.value) || (date.value && date.value < earliestDate())) {
       openCalendar(true);
+      return false;
+    }
+    if (mode.requireTime && !validPickupTime(time.value)) {
+      picker.showTime(true);
+      return false;
+    }
+    if (mode.confirmLuggage) {
+      picker.showGuests();
       return false;
     }
     return true;
   }
-  return {validate,refresh() { picker.refresh(); displayDate(); }};
+  return {validate,auxiliaryPicker,refresh() { picker.refresh(); displayDate(); }};
 }
 
 const transferForm = document.getElementById('transfer');
 if (transferForm) {
-  // Measure the reserved row so shrinking the form cannot move its own threshold.
-  const slot = transferForm.parentElement;
-  const root = document.documentElement;
-  const styles = getComputedStyle(root);
-  function dockTransfer() {
-    const docked = !compactTravel.matches && slot.getBoundingClientRect().top <= parseFloat(styles.getPropertyValue('--bar-h'));
-    root.classList.toggle('transfer-docked', docked);
-  }
-  dockTransfer();
-  window.addEventListener('scroll', dockTransfer, {passive:true});
-  window.addEventListener('resize', dockTransfer);
-  // WebKit can fire resize before the media query has updated.
-  compactTravel.addEventListener('change', dockTransfer);
   window.addEventListener('pageshow', event => {
-    dockTransfer();
     // Wait for the browser to finish following the form's fragment first.
     if (!event.persisted && location.hash === '#transfer') {
       requestAnimationFrame(() => document.getElementById('from-button').focus({preventScroll:true}));
     }
   });
 
-  const fields = setupTravelFields(transferForm);
+  const fields = setupTravelFields(transferForm,searchMode(transferForm));
   transferForm.addEventListener('submit', event => {
     if (!fields.validate()) event.preventDefault();
   });

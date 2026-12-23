@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfcfa">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="images/favicon.svg">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/site.css?v=46">
+  <link rel="stylesheet" href="css/summary-preview.css?v=37">
+  <title>Journey summary | Croatia Private Travel</title>
+  <meta name="robots" content="noindex">
+  <script src="js/shared.js?v=46" defer></script>
+  <script src="js/controls.js?v=37" defer></script>
+  <script src="js/translations.js?v=46" defer></script>
+  <script src="js/i18n.js?v=38" defer></script>
+  <script src="js/journeys.js?v=38" defer></script>
+  <script src="js/navigation.js?v=46" defer></script>
+  <script src="js/locations.js?v=37" defer></script>
+  <script src="js/road-lines.js?v=37" defer></script>
+  <script src="js/route-map.js?v=38" defer></script>
+  <script src="js/transfer-picker.js?v=38" defer></script>
+  <script src="js/transfer.js?v=37" defer></script>
+  <script src="js/transfer-routes.js?v=37" defer></script>
+  <script src="js/transfer-catalog.js?v=37" defer></script>
+  <script src="js/booking-config.js?v=37" defer></script>
+  <script src="js/transfer-plan.js?v=37" defer></script>
+  <script src="js/booking-views.js?v=38" defer></script>
+  <script src="js/summary-preview.js" defer></script>
+</head>
+<body class="summary" id="top">
+<a href="#main" class="skip">Skip to content</a>
+<header id="header" class="masthead">
+  <div class="header-inner grid items-center">
+    <a class="brand flex items-center" href="index.html" aria-label="Croatia Private Travel home">
+      <img src="images/wordmark.svg" width="182" height="48" alt="Croatia Private Travel">
+    </a>
+  </div>
+</header>
+<div id="veil"></div>
+<main id="main">
+  <div class="summary-steps wrap">
+    <a id="edit-journey" href="booking.html?demo=1"><i data-icon="left"></i> Back to search</a>
+    <div class="progress-rule" role="progressbar" aria-label="Booking progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"></div>
+    <span>Journey summary</span><span class="step-number">2 / 3</span>
+  </div>
+  <div class="review">
+    <div class="review-inner wrap">
+      <div class="chart">
+        <svg viewBox="-38 -52 484 390" role="img" aria-label="Approximate route along the Adriatic coast from Dubrovnik via Ston to Split" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Tint the site's own Natural Earth map in paper and sea colours. -->
+            <filter id="paper-map" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-1500" y="-900" width="3500" height="2100">
+              <feColorMatrix values="1.386 0 0 0 -.0326  1.386 0 0 0 -.0326  1.386 0 0 0 -.0326  0 0 0 1 0"/>
+              <feComponentTransfer>
+                <feFuncR type="table" tableValues=".83 .967 .85 .78 .70"/>
+                <feFuncG type="table" tableValues=".895 .96 .85 .79 .73"/>
+                <feFuncB type="table" tableValues=".90 .935 .82 .76 .71"/>
+              </feComponentTransfer>
+            </filter>
+            <path id="coastal-route" pathLength="1"/>
+          </defs>
+          <image href="images/adriatic-map.svg" x="-3225.6" y="-2163.33" width="6240" height="4000" filter="url(#paper-map)"/>
+          <g class="map-context" text-anchor="middle">
+            <text x="202" y="-92" class="country">Croatia</text>
+            <text x="473" y="-35" class="country neighbour">Bosnia &amp; Herzegovina</text>
+            <text x="30" y="-66">Sinj</text>
+            <text x="339" y="60">Mostar</text>
+            <text x="48" y="71">Brač</text>
+            <text x="10" y="126">Hvar</text>
+            <text x="-61" y="167">Vis</text>
+            <text x="111" y="201">Korčula</text>
+            <text x="238" y="260">Mljet</text>
+            <text x="79" y="326" class="sea-name">Adriatic Sea</text>
+          </g>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#coastal-route" stroke="#fff" stroke-width="7"/>
+            <use href="#coastal-route" stroke="currentColor" stroke-width="3.3"/>
+          </g>
+          <g class="town-mark">
+            <circle r="10"/><circle cx="401" cy="287" r="10"/>
+            <circle class="stop" cx="302" cy="223" r="7"/>
+          </g>
+          <g class="route-labels">
+            <text x="0" y="-22" text-anchor="middle">Split</text>
+            <text x="314" y="208">Ston</text>
+            <text x="407" y="322" text-anchor="end">Dubrovnik</text>
+          </g>
+        </svg>
+        <small class="chart-credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · OSRM</small>
+      </div>
+      <article class="review-card trip-card" aria-labelledby="summary-route">
+        <h1 id="summary-route">Dubrovnik to Split via Ston</h1>
+        <div class="trip-facts">
+          <span><i data-icon="calendar"></i><time id="ride-date"></time></span>
+          <span><i data-icon="clock"></i><span id="ride-length"></span></span>
+          <span><i data-icon="route"></i><span id="ride-distance"></span></span>
+        </div>
+        <ol class="schedule" aria-label="Journey times">
+          <li><div><h3>Dubrovnik</h3><p>Pile Gate, Old Town</p></div><time id="depart"></time></li>
+          <li><div><h3>Ston</h3><p id="stop-detail"></p></div><span id="stop-duration"></span></li>
+          <li><div><h3>Split</h3><p>Riva promenade</p></div><div class="arrival"><time id="arrive"></time><p>Est. arrival</p></div></li>
+        </ol>
+        <div class="ride">
+          <div class="ride-image" aria-hidden="true"></div>
+          <div class="ride-description">
+            <h3 id="car-type"></h3>
+            <p id="car-model"></p>
+            <div class="party">
+              <span><i data-icon="users"></i><span id="people"></span></span>
+              <span><i data-icon="case"></i><span id="bags"></span></span>
+            </div>
+          </div>
+        </div>
+        <section class="tastings" aria-labelledby="tasting-title">
+          <h2 id="tasting-title">Your experiences</h2>
+          <div id="experiences"></div>
+        </section>
+      </article>
+      <aside class="review-card estimate" aria-labelledby="price-title">
+        <h2 id="price-title">Price summary</h2>
+        <dl id="fare-lines"></dl>
+        <div class="total-row" aria-live="polite" aria-atomic="true">
+          <span>Total for 2 travellers</span><strong id="journey-total"></strong>
+        </div>
+        <a class="btn dark" id="continue" href="booking.html?demo=1"><span class="btn-track"><span>Continue</span></span></a>
+        <p>No payment is taken at this step.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="footer-base">
+      <span>© <span id="year">2026</span> Croatia Private Travel</span>
+      <nav class="legal-links" aria-label="Legal">
+        <a href="terms-and-conditions.html">Terms &amp; conditions</a>
+        <a href="privacy-policy.html">Privacy policy</a>
+        <a href="payment-options.html">Payment options</a>
+        <a href="complaints-notice.html">Complaints notice</a>
+        <a href="impressum.html">Company information</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

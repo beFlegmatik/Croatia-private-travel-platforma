@@ -48,12 +48,14 @@ function chooseVehicle(service) {
   return fleet.findIndex(car => fitsVehicle(service,car));
 }
 
-function makeService({trip,from = '',to = '',date = '',time,guests = 2,luggage = guests,tailored = false} = {}) {
+function makeService({trip,from = '',to = '',date = '',time,guests = 2,children = 0,luggage = guests,tailored = false} = {}) {
   const kind = trip?.kind || (tailored ? 'tailored' : 'transfers');
   return {
     kind, trip:kind === 'transfers' ? null : trip, from:trip?.from || from, to:trip ? trip.to || trip.from : to,
     date, time:['days','transfers'].includes(kind) ? time ?? trip?.pickup ?? '' : '',
-    guests, luggage, preferred:null, route:trip?.stop || trip?.id || (tailored ? 'tailored' : 'direct'), quantities:{}, custom:'',
+    guests, children:Number.isInteger(children) && children > 0 && children < guests ? children : 0,
+    luggage, preferred:null, route:trip?.stop || trip?.id || (tailored ? 'tailored' : 'direct'), quantities:{}, custom:'',
+    ...(kind === 'tailored' && {ideas:{duration:'',places:[],interests:[]}}),
     stay:['tours','tailored'].includes(kind) ? 'Please suggest hotels' : ''
   };
 }
@@ -63,20 +65,54 @@ function minuteOfDay(time) {
   return hours * 60 + minutes;
 }
 
+function applyBookingChoices(service,option,params) {
+  const index = Number(params.get('vehicle'));
+  if (service.kind === 'transfers' && params.has('vehicle') && Number.isInteger(index) &&
+      fleet[index] && fitsVehicle(service,fleet[index])) service.preferred = index;
+  for (const extra of option?.stop?.extras || option?.extras || []) {
+    if (!params.getAll('extra').includes(extra.id)) continue;
+    const count = Number(params.get('qty-' + extra.id));
+    const limit = extraLimit(extra,service.guests);
+    service.quantities[extra.id] = Number.isInteger(count) && count > 0
+      ? Math.min(count,limit) : extra.unit === 'person' ? service.guests : 1;
+  }
+}
+
+function addTransferChoices(params,service,vehicle) {
+  for (const key of ['date','time','guests','luggage']) {
+    if (service[key] !== '') params.set(key,service[key]);
+  }
+  if (fleet[vehicle]) params.set('vehicle',vehicle);
+  if (service.children) params.set('children',service.children);
+  else params.delete('children');
+  for (const [id,count] of Object.entries(service.quantities)) {
+    if (!count) continue;
+    params.append('extra',id);
+    params.set('qty-' + id,count);
+  }
+}
+
+function pickupSlot(row, config) {
+  const ready = minuteOfDay(row.end) + (row.turnaroundMinutes ?? config.turnaroundMinutes);
+  const pad = n => String(n).padStart(2,'0');
+  const start = row.pickup || pad(Math.floor(ready / 60)) + ':' + pad(ready % 60);
+  const end = row.until || '23:59';
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(start) || minuteOfDay(start) < ready || minuteOfDay(start) > minuteOfDay(end)) return null;
+  if (!(row.percent >= 0 && row.percent <= 100)) return null;
+  return {start,percent:row.percent};
+}
+
 function availablePickups(service, option, vehicle, config = bookingConfig) {
   if (service.kind !== 'transfers' || !option?.fares) return [];
   const from = placeName(service.from), to = placeName(service.to);
-  const slots = [];
+  const slots = new Map();
   for (const row of config.arrivals) {
-    if (row.from !== to || row.to !== from || row.vehicle !== vehicle || row.route !== option.id ||
-        row.date !== service.date) continue;
-    const start = minuteOfDay(row.end) + (row.turnaroundMinutes ?? config.turnaroundMinutes);
-    const until = row.until || '23:59';
-    if (start > minuteOfDay(until)) continue;
-    const pad = n => String(n).padStart(2,'0');
-    slots.push({start:pad(Math.floor(start / 60)) + ':' + pad(start % 60),until,percent:row.percent});
+    if (row.from !== to || row.to !== from || row.vehicle !== vehicle || row.date !== service.date) continue;
+    if (row.route !== 'all' && row.route !== option.id) continue;
+    const slot = pickupSlot(row,config);
+    if (slot && slot.percent > (slots.get(slot.start)?.percent || 0)) slots.set(slot.start,slot);
   }
-  return slots.sort((a,b) => b.percent - a.percent || a.start.localeCompare(b.start));
+  return [...slots.values()].sort((a,b) => a.start.localeCompare(b.start));
 }
 
 function discountedFare(fare,percent) {
@@ -94,18 +130,37 @@ function serviceQuote(service, index, option, vehicle = chooseVehicle(service), 
   const priced = large ? {...option,fares:null,price:null} : option || {};
   const quantities = option?.id === service.route ? service.quantities : {};
   const quote = transferQuote(priced,vehicle,service.guests,quantities);
-  const slots = availablePickups(service,option,vehicle,config);
-  const match = slots.find(slot => service.time >= slot.start && service.time <= slot.until);
   const loyalty = index > 0 ? config.additionalServicePercent : 0;
-  const percent = Math.max(loyalty,match?.percent || 0);
+  const pickups = quote.fare == null ? [] :
+    availablePickups(service,option,vehicle,config).filter(slot => slot.percent > loyalty);
+  const match = pickups.find(slot => slot.start === service.time);
+  const percent = match?.percent ?? loyalty;
   const rate = percent > loyalty ? 'Pick-up offer' : 'Additional service';
-  const offer = slots.find(slot => slot.percent > percent);
   // Discounts apply once to the base service. Extras retain their unit prices.
   const net = discountedFare(quote.fare,percent);
   const saving = net == null ? 0 : Math.round((quote.fare - net) * 100) / 100;
   const total = quote.total == null ? null : Math.round((quote.total - saving) * 100) / 100;
   if (option?.id === 'custom') quote.points = service.custom.split(',').map(p => p.trim()).filter(Boolean);
-  return {...quote,option,vehicle,large,offer,percent,rate,saving,net,total};
+  if (service.ideas) quote.points = service.ideas.places.slice();
+  return {...quote,option,vehicle,large,pickups,percent,rate,saving,net,total};
+}
+
+// Only suggest improvements that fit after the preceding service.
+function pickupChoices(service, quote, previous, config = bookingConfig) {
+  const choices = quote.pickups.filter(slot => slot.percent > quote.percent);
+  if (!choices.length || !previous) return choices;
+  const duration = serviceQuote(previous,0,undefined,undefined,config).minutes;
+  const date = nextServiceDate(previous,true);
+  return choices.filter(slot => !returnTimeError(date,previous.time,duration,service.date,slot.start));
+}
+
+function returnFares(service, index, option, previous, config = bookingConfig) {
+  const vehicle = chooseVehicle(service);
+  const quoteAt = time => serviceQuote({...service,time},index,option,vehicle,config);
+  const flexible = quoteAt('');
+  const fares = pickupChoices(service,flexible,previous,config).map(({start}) => ({time:start,quote:quoteAt(start)}));
+  fares.push({time:'',quote:flexible});
+  return fares;
 }
 
 function nextServiceDate(service,allowSameDay = false) {
@@ -130,17 +185,20 @@ function itineraryError(services) {
 
 function suggestedServices(cart, config = bookingConfig) {
   const last = cart.at(-1);
-  if (!last || isDeparture(last)) return [];
+  if (!last || last.kind === 'tailored' || isDeparture(last)) return [];
   const destination = last.to || last.from;
   const city = destination.split(',').map(findTransferLocation).find(Boolean)?.name || destination;
   const previous = cart.findLast(s => s.kind === 'transfers' && placeName(s.to) === placeName(destination));
   const next = {
-    from:destination,date:nextServiceDate(last),guests:last.guests,
+    from:destination,date:nextServiceDate(last),guests:last.guests,children:last.children,
     luggage:previous?.luggage ?? last.guests
   };
   const services = [];
   const list = Object.hasOwn(config.suggestions,city) ? config.suggestions[city] : config.suggestions.default;
-  for (const id of list) {
+  // The return closes the suggestions even when an older dashboard order puts it first.
+  const order = list.filter(id => id !== 'return');
+  if (list.includes('return')) order.push('return');
+  for (const id of order) {
     let service;
     if (id === 'return') {
       if (!previous || !previous.from) continue;

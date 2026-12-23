@@ -1,0 +1,249 @@
+/* A quiet frame for the Adriatic photographs. Keep the site wordmark and Instrument UI. */
+body[data-collection="transfers"] {
+  --radius:7px;
+  --panel-radius:10px;
+  --section-size:clamp(38px,3.55vw,62px);
+  --section-gap:clamp(64px,7vw,118px);
+  --overlap:48px;
+}
+.masthead:not(.compact) .nav-start {gap:clamp(36px,4vw,86px)}
+.masthead:not(.scrolled,.opened) .header-inner {text-shadow:0 1px 5px #060b2545}
+h1,h2 {letter-spacing:-.037em;line-height:1.04}
+.drive-hero {
+  isolation:isolate;position:relative;display:grid;align-items:center;color:white;
+  background:var(--ink);min-height:clamp(470px,64svh,720px);padding-block:112px 86px;
+  margin-bottom:var(--overlap);
+}
+.drive-hero>.cover {z-index:-2;object-position:50% 63%}
+.drive-hero::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgb(6 11 37 / .59),transparent 36%),
+    linear-gradient(90deg,rgb(6 11 37 / .54),rgb(6 11 37 / .33) 36%,rgb(6 11 37 / .04) 70%);
+}
+.drive-copy h1 {font-size:clamp(70px,6.6vw,115px);text-wrap:balance}
+.drive-copy p {
+  margin-top:18px;max-width:42ch;font-size:clamp(17px,1.33vw,22px);line-height:1.55;
+  text-wrap:pretty;text-shadow:0 1px 4px #060b253d;
+}
+.drive-back {
+  display:inline-flex;align-items:center;gap:12px;min-height:40px;
+  margin:0 0 12px;font-size:15px;font-weight:500;
+}
+.drive-back svg {font-size:1.15em}
+.drive-back:hover {text-decoration:underline;text-underline-offset:5px}
+[data-origin] .drive-hero {min-height:clamp(460px,57svh,635px)}
+[data-origin] .drive-copy p {max-width:53ch}
+[data-origin] .drive-hero>.cover,[data-route] .drive-hero>.cover {object-position:50% 52%}
+[data-origin] .drive-hero::before,[data-route] .drive-hero::before {
+  background:linear-gradient(180deg,#060b2580,transparent 42%),
+    linear-gradient(90deg,#060b25a3,#060b2566 40%,#060b250a 90%);
+}
+
+/* The four fields use the same keyboard and touch pickers as booking. */
+.drive-bar {
+  position:absolute;bottom:calc(-1 * var(--overlap));inset-inline:0;color:var(--ink);
+  display:flex;align-items:center;background:var(--white);border-radius:var(--panel-radius);
+  box-shadow:0 10px 38px #060b2514,0 1px 5px #060b2508;
+  padding:20px var(--nav-inset);min-height:calc(var(--overlap) * 2);
+}
+#compare-transfers {
+  display:grid;grid-template-columns:1.2fr 38px 1.2fr .88fr 1.16fr auto;
+  column-gap:clamp(14px,1.7vw,32px);align-items:center;
+}
+#compare-transfers .field {
+  grid-template-columns:25px minmax(0,1fr);column-gap:11px;text-align:left;
+  min-height:50px;justify-items:start;
+}
+#compare-transfers .field>svg {grid-area:1/1/3/2;align-self:center;font-size:22px;position:relative;stroke-width:1.4}
+#compare-transfers .field-label {font-size:15px;font-weight:550;letter-spacing:-.014em}
+#compare-transfers .field-value {font-size:14px;letter-spacing:-.01em}
+#compare-transfers .filled .field-value {color:var(--ink)}
+#compare-transfers .swap {height:38px;width:38px}
+#compare-transfers .btn {min-width:clamp(104px,9vw,162px)}
+#compare-transfers :is(#date-button,#guest-button) {padding-left:clamp(12px,1.65vw,32px)}
+#compare-transfers :is(#date-button,#guest-button)::after {
+  content:'';position:absolute;inset:5px auto 5px 0;width:1px;background:var(--line)
+}
+.drive-bar .btn {min-height:56px;padding-inline:28px}
+.drive-bar .btn-track {--step:28px}
+.drive-bar .btn-track svg {width:19px;height:19px}
+#transfer-dialog h2 {font:500 27px/1.2 var(--font-body)}
+.cities,.city-routes {padding-block:clamp(58px,5.4vw,98px) var(--section-gap)}
+.cities {text-align:center}
+.cities h2 {max-width:25ch;margin:0 auto 38px;text-wrap:balance}
+#destinations {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.5vw,28px)}
+.city-link {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius);
+  background:var(--ink);color:white;display:flex;align-items:flex-end;justify-content:space-between;
+  text-align:left;padding:clamp(16px,1.7vw,30px);aspect-ratio:.72;
+}
+.city-link::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,transparent 33%,#060b2526 50%,#060b25d9);
+}
+.city-link>img {z-index:-2;filter:saturate(.87)}
+.city-link h3,.ride h3 {font:400 clamp(28px,2.38vw,42px)/1.1 var(--font-display);letter-spacing:-.03em}
+.city-link p {font-size:15px;margin-top:5px}
+.city-link>svg {font-size:22px;align-self:flex-end;margin-bottom:2px;stroke-width:1.3}
+.book-link {
+  display:inline-flex;gap:12px;align-items:center;justify-content:center;min-height:44px;
+  font-size:var(--ui-size);letter-spacing:-.015em;font-weight:550;
+}
+.book-link svg {font-size:19px}
+.cities>.book-link,.city-routes>.book-link {display:flex;width:fit-content;margin:30px auto 0}
+.book-link:hover,.collection-guide h3 a:hover {text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.city-link:focus-visible {outline-color:var(--ink)}
+.collection-guide {margin-bottom:var(--section-gap)}
+.collection-guide h3 a i {font-size:.88em;margin-left:8px;vertical-align:-.08em}
+.collection-guide article {margin-bottom:4px}
+
+/* Routes are separate from booking so the guest can read or book in one click. */
+.routes-heading {display:flex;align-items:center;justify-content:space-between;gap:14px 36px;flex-wrap:wrap;margin-bottom:32px}
+.route-filters {display:flex;gap:clamp(20px,2vw,36px)}
+.route-filters button {position:relative;color:var(--muted);font-size:15px;min-height:44px;white-space:nowrap;letter-spacing:-.02em}
+.route-filters button[aria-pressed=true],.route-filters button:hover {color:var(--ink)}
+.route-filters button[aria-pressed=true] {font-weight:550}
+.route-filters button[aria-pressed=true]::after {
+  content:"";position:absolute;inset:auto 0 3px;height:1.5px;background:currentColor;
+}
+.ride-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:42px clamp(20px,2.15vw,36px)}
+.ride {display:flex;flex-direction:column;position:relative;border-bottom:1px solid var(--line)}
+.ride-details {display:block;flex:1}
+.ride-details::after {content:"";position:absolute;inset:0}
+.ride-image {overflow:hidden;aspect-ratio:1.65;background:var(--stone);border-radius:var(--radius)}
+.ride-image img {width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+.ride h3 {display:flex;justify-content:space-between;gap:8px;margin:20px 0 12px;font-size:clamp(25px,2.12vw,36px)}
+.ride-facts,.ride-facts>span {display:flex;align-items:center}
+.ride-facts {gap:20px;color:var(--muted);font-size:14px}
+.ride-facts>span {gap:8px}
+.ride-facts svg {font-size:17px}
+.ride-footer {margin:14px 0 8px;display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.ride-footer strong {font-weight:500;font-size:22px;letter-spacing:-.035em;margin-left:2px}
+.ride-footer .book-link {position:relative;z-index:1}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .city-link img,.ride-image img {transition:transform .75s var(--curve)}
+  .city-link:hover img,.ride-details:hover img {transform:scale(1.05)}
+  .book-link svg {transition:transform .3s var(--curve)}
+  .book-link:hover svg {transform:translateX(4px)}
+}
+
+.meet-driver {
+  display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:center;
+  border-top:1px solid var(--line);padding-block:var(--section-gap);
+}
+.meet-driver p {color:var(--muted);font-size:17px;line-height:1.68;max-width:56ch;text-wrap:pretty}
+.meet-driver a {margin-top:20px}
+.missing-ride {background:var(--ink);color:white;text-align:center;padding:180px var(--gutter) 100px;margin-bottom:var(--section-gap)}
+.missing-ride .btn {margin-top:32px}
+
+@media(max-width:1199px) {
+  #compare-transfers {grid-template-columns:1.12fr 36px 1.12fr .91fr 1fr auto;column-gap:14px}
+  #compare-transfers .field {grid-template-columns:19px minmax(0,1fr);column-gap:7px}
+  #compare-transfers .field>svg {font-size:19px}
+  #compare-transfers .field-label {font-size:14px}
+  #compare-transfers .field-value {font-size:13px}
+  #compare-transfers :is(#date-button,#guest-button) {padding-left:12px}
+  .drive-bar .btn {padding-inline:20px}
+  .city-link {padding:16px;aspect-ratio:.66}
+  .city-link>svg {font-size:18px}
+  .route-filters {gap:18px}
+}
+@media(min-width:768px) and (max-width:1059px) {
+  #compare-transfers .field {display:grid;grid-template-columns:minmax(0,1fr)}
+  #compare-transfers .field>svg {display:none}
+  #compare-transfers {padding-inline:16px;grid-template-columns:1fr 30px 1fr .87fr 1.06fr auto;column-gap:11px}
+  #compare-transfers .swap {width:30px;height:30px}
+  .drive-bar .btn {padding-inline:18px;font-size:14px}
+  .drive-copy h1 {font-size:63px}
+  .drive-copy p {max-width:39ch}
+  .drive-hero>.cover {object-position:44% 64%}
+  .city-link {padding:13px;aspect-ratio:.58}
+  .city-link h3 {font-size:clamp(23px,2.7vw,28px)}
+  .city-link>svg {position:absolute;bottom:15px;right:11px}
+  .city-link p {font-size:13px}
+  .routes-heading {flex-direction:column;align-items:flex-start}
+  .ride-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meet-driver {gap:5vw}
+}
+@media(max-width:767px) {
+  .whatsapp-float {display:none}
+  body[data-collection="transfers"] {--section-size:clamp(33px,8.15vw,43px);--overlap:28px;--section-gap:56px}
+  .drive-hero,[data-origin] .drive-hero,[data-route] .drive-hero {
+    display:flex;flex-direction:column;min-height:0;padding:0;background:transparent;
+    margin-bottom:0;isolation:auto;
+  }
+  .drive-hero>.cover,.drive-hero::before {height:var(--mobile-photo);z-index:0}
+  .drive-hero>.cover {object-position:41% 50%}
+  .drive-hero {--mobile-photo:clamp(406px,53svh,530px)}
+  .drive-hero::before,[data-origin] .drive-hero::before,[data-route] .drive-hero::before {
+    z-index:1;background:linear-gradient(180deg,#060b258f,#060b256b 46%,#060b2510 88%),
+      linear-gradient(90deg,#060b253d,transparent 90%);
+  }
+  .drive-copy {
+    position:relative;z-index:1;display:flex;flex-direction:column;align-items:start;
+    height:var(--mobile-photo);padding-top:clamp(102px,13.4svh,140px);
+  }
+  .drive-copy h1 {font-size:clamp(44px,11.8vw,68px)}
+  .drive-copy p,[data-origin] .drive-copy p {font-size:16px;line-height:1.5;margin-top:12px;max-width:39ch}
+  [data-origin] .drive-copy,[data-route] .drive-copy {justify-content:center;padding-block:60px 40px}
+  [data-origin] .drive-copy h1 {font-size:clamp(54px,14vw,76px)}
+  [data-origin] .drive-hero::before,[data-route] .drive-hero::before {
+    background:linear-gradient(180deg,#060b2582,#060b2536),
+      linear-gradient(90deg,#060b2566,transparent);
+  }
+  .drive-back {font-size:14px;margin-bottom:4px}
+  .drive-bar {
+    position:relative;z-index:2;bottom:auto;margin-top:calc(-1 * var(--overlap));padding:16px 20px 20px;
+  }
+  #compare-transfers {
+    grid-template-columns:1fr 1fr;gap:12px 20px;
+    grid-template-areas:"start start" "end end" "date group" "submit submit";
+  }
+  #compare-transfers .field {column-gap:10px;min-height:48px;row-gap:3px}
+  #compare-transfers .field-label {font-size:14px}
+  #compare-transfers .field-value {font-size:14px}
+  #compare-transfers .swap {grid-area:1/2/3/3;justify-self:end;z-index:1;width:42px;height:42px}
+  #compare-transfers .swap svg {transform:rotate(90deg)}
+  #compare-transfers #from-button {grid-area:start;margin-right:54px}
+  #compare-transfers #to-button {grid-area:end;margin-right:54px}
+  #compare-transfers #date-button {grid-area:date}
+  #compare-transfers #guest-button {grid-area:group}
+  #compare-transfers :is(#date-button,#guest-button) {padding-left:0}
+  #compare-transfers :is(#date-button,#guest-button)::after {display:none}
+  #compare-transfers .btn {grid-area:submit;min-height:48px;margin-top:4px}
+  .cities,.city-routes {padding-top:48px}
+  .cities h2 {max-width:19ch;margin-bottom:26px}
+  #destinations {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .city-link {aspect-ratio:.82;padding:16px}
+  .city-link:first-child {grid-column:span 2;aspect-ratio:1.7}
+  .city-link h3 {font-size:27px}
+  .city-link p {margin-top:4px;font-size:14px}
+  .city-link>svg {position:absolute;right:14px;bottom:17px}
+  .city-link:first-child h3 {font-size:31px}
+  .cities>.book-link,.city-routes>.book-link {margin-top:22px}
+  .routes-heading {gap:12px;margin-bottom:24px}
+  .route-filters {flex-wrap:wrap;gap:0 18px}
+  .route-filters button {font-size:14px}
+  .ride-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
+  .ride h3 {margin-top:16px}
+  .ride-footer {margin:6px 0 6px}
+  .meet-driver {grid-template-columns:minmax(0,1fr);gap:22px}
+  .meet-driver p {font-size:16px}
+  [data-route] .drive-hero {--mobile-photo:clamp(380px,48svh,520px)}
+  [data-route] .drive-copy h1 {font-size:clamp(36px,10.4vw,54px);max-width:22ch}
+  .drive-bar .btn {min-height:46px;font-size:14px}
+}
+@media(max-width:600px) {
+  .ride-grid {grid-template-columns:minmax(0,1fr)}
+  .route-filters {width:100%;justify-content:space-between;gap:0 8px}
+}
+@media(max-width:389px) {
+  #compare-transfers {padding:14px 16px 16px;column-gap:12px}
+  #compare-transfers .field-value {font-size:13px}
+  #compare-transfers :is(#date-button,#guest-button) {grid-template-columns:minmax(0,1fr)}
+  #compare-transfers :is(#date-button,#guest-button)>svg {display:none}
+  .route-filters {justify-content:start;column-gap:16px}
+  .city-link {padding:12px}
+  .city-link h3 {font-size:23px}
+  .drive-copy p {font-size:15px}
+}

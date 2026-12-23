@@ -21,7 +21,7 @@
 /* Keep route edits close together and let long addresses yield to the schedule. */
 .booking {--route-height:44px}
 .booking main {
-  --content-top:calc(var(--bar-h) + clamp(24px,2vw,32px));
+  --content-top:calc(var(--bar-h) + clamp(18px,1.55vw,24px));
   --summary-top:var(--content-top);
   padding-block:var(--content-top) clamp(80px,9vw,162px);
 }
@@ -76,8 +76,10 @@
 .inclusions li,.capacity,.capacity>span {display:flex;align-items:center}
 .inclusions svg {color:var(--bay)}
 #request h2,#request legend {font:500 var(--card-size)/1.22 var(--font-body);letter-spacing:-.03em}
-#vehicles {min-width:0;margin-top:30px}
-#vehicles legend {margin-bottom:16px}
+#vehicles {min-width:0;margin-top:21px}
+#editor #first-pickups:not(:empty) {margin-top:-10px}
+#first-pickups:not(:empty)+#vehicles {margin-top:22px}
+#vehicles legend {margin-bottom:12px}
 .vehicle-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1vw,18px)}
 .vehicle {
   --studio:var(--line);display:flex;flex-direction:column;position:relative;min-width:0;
@@ -129,7 +131,7 @@
 .inclusions li {gap:13px;font-size:var(--ui-size)}
 .inclusions svg {font-size:22px;stroke-width:1.4}
 #separate {margin-top:24px}
-#itinerary {margin-top:9px}
+.service-details .text-link {margin-top:9px}
 
 /* A single enquiry, with route and fare always reflecting the current choices. */
 .request-summary {grid-area:1/2;min-width:0}
@@ -256,12 +258,12 @@
 #checkout-steps [aria-current]::before {color:white;background:var(--ink);border-color:var(--ink)}
 #checkout-steps .done::before {content:"✓";background:var(--mint);color:var(--saving);border-color:transparent}
 #stage-label {color:var(--bay);margin:0 0 6px}
-#request-title {font-size:clamp(38px,3.8vw,60px);letter-spacing:-.03em;outline:none;overflow-wrap:anywhere;-webkit-text-stroke:.35px}
+#request-title {font-size:clamp(30px,2.7vw,41px);line-height:1.12;letter-spacing:-.03em;outline:none;overflow-wrap:anywhere}
 #go-back {margin-bottom:18px}
 .inline-action {display:inline-flex;align-items:center;gap:7px;color:var(--bay);font-size:14px;font-weight:550;min-height:30px}
 .inline-action svg {font-size:18px}
 .inline-action:hover,.item-actions button:hover {text-decoration:underline;text-underline-offset:4px}
-.booking-route {margin:22px 0 26px;justify-content:flex-start;--route-height:48px}
+.booking-route {margin:16px 0 20px;justify-content:flex-start;--route-height:48px}
 .journey-places {max-width:none}
 .journey-places,.journey-schedule {box-shadow:inset 0 0 0 1px var(--line-strong)}
 #bag-display {display:flex;align-items:center;gap:5px;margin-left:4px}
@@ -283,7 +285,7 @@
 .offer-main img {width:100%;height:100%;min-height:130px;max-height:184px;object-fit:cover;border-radius:10px}
 .offer.custom .offer-main {grid-template-columns:1fr;padding:12px 20px}
 .offer-info {min-width:0;align-self:center;padding:5px 8px 5px 0}
-.offer-heading {display:flex;gap:10px;align-items:center;font-size:clamp(18px,1.56vw,23px);line-height:1.18;font-weight:550;letter-spacing:-.035em}
+.offer-heading {display:flex;gap:10px;align-items:center;font-size:clamp(17px,1.35vw,20px);line-height:1.18;font-weight:550;letter-spacing:-.035em}
 .offer-heading>span:not(.fare),.return-name {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
 .offer-heading .fare {flex:none}
 label.offer-heading {cursor:pointer}
@@ -306,6 +308,7 @@ label.offer-heading::before {content:"";position:absolute;inset:0}
 .deal {display:flex;align-items:center;gap:8px;font-size:14px;background:var(--mint);color:var(--saving);font-weight:500;padding:12px 18px;width:100%;text-align:left}
 .deal>b {display:inline-flex;align-items:center;gap:5px;margin-left:auto;white-space:nowrap;font-weight:600}
 .deal svg {font-size:18px}
+.deal+.deal {border-top:1px solid var(--line)}
 button.deal:hover {background:#d7efe5}
 .offer-footer {
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -319,30 +322,18 @@ button.deal:hover {background:#d7efe5}
 .offer-footer .btn {min-height:42px;padding-inline:20px;gap:8px;font-size:14px;flex:auto}
 .offer-footer .btn svg {font-size:17px}
 .service-details {padding-top:26px;border-top:1px solid var(--line)}
-#request .service-details h2,#request .add-ons legend,#request #vehicles legend,#request #stay h2 {font-size:22px}
+#request .service-details h2,#request .add-ons legend,#request #vehicles legend,#request #stay h2 {font-size:19px}
 #vehicle-note {font-size:14px;margin-top:12px}
 .vehicle-body {padding:12px 4px 7px}
 .capacity {gap:7px;font-size:13px}
 .vehicle b {font-size:14px}
-.add-ons {min-width:0;padding:0 22px 6px;border:0;margin-top:10px}
-.add-ons legend {padding:0 0 4px}
-.add-ons>p {font-size:14px;color:var(--muted);margin-bottom:8px}
-#tour-extras:not(:empty) .add-ons {margin-top:30px;padding:0}
-.extra-row {display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:70px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
-.extra-row b {font-weight:550}
-.extra-row small,#payment small {font-size:14px;display:block;color:var(--muted);margin-top:3px}
-.adjust,.extra-switch {display:flex;align-items:center;font-size:15px;flex:none}
-.adjust output {text-align:center;min-width:36px;font-weight:550}
-.adjust .round {width:36px;height:36px;font-size:16px;background:var(--white);border:1px solid var(--line-strong);color:var(--ink)}
-.adjust .round:disabled {opacity:.35}
-.extra-switch {justify-content:center;gap:6px;font-size:14px;border:1px solid var(--line-strong);width:100px;border-radius:99px;min-height:36px;font-weight:550}
-.extra-switch[aria-pressed=true],.extra-switch:hover,.adjust .round:enabled:hover {color:white;background:var(--bay);border-color:var(--bay)}
+#vehicles:not([hidden]) + #large-group + #offers:not(:empty),#large-group:not([hidden]) + #offers:not(:empty) {margin-top:24px}
 
 /* Itinerary and totals */
 @media(min-width:961px) {
   .request-summary {position:sticky;top:min(calc(var(--bar-h) + 18px),calc(100svh - var(--summary-height,400px) - 16px))}
 }
-#request .summary-body h2 {font-size:24px}
+#request .summary-body h2 {font-size:20px}
 .line-item {border-bottom:1px solid var(--line);padding:16px 0 18px;overflow-wrap:anywhere}
 .line-item h3 {font-size:17px;font-weight:550;line-height:1.3}
 .line-item p {font-size:14px;color:var(--muted);margin:4px 0 0}
@@ -362,19 +353,46 @@ button.deal:hover {background:#d7efe5}
 .suggestion-tools {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 26px;flex-wrap:wrap}
 #discount-note {color:var(--saving);font-weight:550;letter-spacing:-.02em}
 #suggestion-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 22px}
-.return-choices {grid-column:1/-1;min-width:0}
-.return-choices p {font-size:14px;color:var(--muted);margin:5px 0 16px}
-.return-choice {background:var(--white);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden}
+.return-choices {grid-column:1/-1;min-width:0;container-type:inline-size;border-top:1px solid var(--line);padding-top:24px}
+.return-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#return-title {scroll-margin-top:calc(var(--bar-h) + 32px)}
+.return-date {display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.return-date button {background:var(--white);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:500 16px var(--font-body);padding:9px 12px;min-height:44px}
+.return-date button:hover {border-color:var(--bay)}
+.return-choice {
+  position:relative;display:grid;grid-template-columns:1fr minmax(310px,42%);align-items:stretch;
+  background:var(--white);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;
+}
 .return-choice+.return-choice {margin-top:10px}
-.return-choice:has(:focus-visible),.return-choice:hover {border-color:var(--bay)}
-.return-choice button:focus-visible {outline-offset:-3px}
-.return-route {display:flex;align-items:center;width:100%;padding:11px 16px 11px 11px;gap:16px;text-align:left}
-.return-route img {width:86px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+.return-choice:has(:focus-visible),.return-choice:has(button:hover) {border-color:var(--bay)}
+.return-route {display:flex;align-items:center;min-width:0;padding:12px;gap:14px}
+.return-route img {width:80px;height:64px;object-fit:cover;border-radius:8px;flex:none}
 .return-name {font-size:18px;font-weight:550;line-height:1.22;letter-spacing:-.025em}
 .return-name .offer-facts {margin-top:6px;letter-spacing:normal}
-.return-route .fare {font-size:18px;line-height:1.2;flex:none;max-width:32%}
-.return-route .fare small {display:block;width:100%;color:var(--saving);font-size:13px;font-weight:550;text-align:right}
-.return-route>svg {font-size:18px;color:var(--bay)}
+.return-prices {display:grid;border-left:1px solid var(--line)}
+.return-fare {display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;outline-offset:-3px}
+.return-fare:only-child::after {content:"";position:absolute;inset:0}
+.return-fare+.return-fare {border-top:1px solid var(--line)}
+.return-fare[data-return-time] {color:var(--saving);background:var(--mint)}
+.return-fare:is(:hover,:focus-visible) {background:var(--stone)}
+.return-fare[data-return-time]:is(:hover,:focus-visible) {background:#d7efe5}
+.return-time {flex:none;white-space:nowrap;font-size:14px;font-weight:500;line-height:1.25}
+.return-time strong {display:block;font-size:18px;font-weight:600}
+.return-fare .fare {font-size:18px;line-height:1.2;min-width:0;max-width:56%}
+.return-fare .fare small {display:block;width:100%;color:var(--saving);font-size:13px;font-weight:550;text-align:right}
+.return-fare>svg {font-size:18px;flex:none;color:var(--bay)}
+@container (max-width:650px) {
+  .return-choice {grid-template-columns:1fr}
+  .return-prices {border-left:0;border-top:1px solid var(--line)}
+  .return-route img {width:66px;height:55px}
+  .return-name {font-size:16px}
+  .return-name .offer-facts {font-size:12px}
+  .return-fare {padding:10px 12px;gap:8px}
+  .return-fare .fare {font-size:16px;gap:2px 6px}
+}
+@container (max-width:470px) {
+  .return-date {width:100%;justify-content:space-between}
+}
 .suggestion {display:flex;flex-direction:column;align-items:stretch;text-align:left}
 .suggestion-photo {position:relative;overflow:hidden;border-radius:var(--radius);aspect-ratio:1.88;background:var(--stone);margin-bottom:14px}
 .suggestion-photo img {width:100%;height:100%;object-fit:cover;transition:transform .68s var(--curve)}
@@ -409,7 +427,7 @@ button.deal:hover {background:#d7efe5}
 /* Native dialogs retain the keyboard focus and the browser's Escape behaviour. */
 html:has(#description[open]) {overflow:hidden}
 #description {color:var(--ink);background:var(--paper);width:min(680px,94vw);max-width:94vw;max-height:90svh;padding:0;border:0;border-radius:20px;margin:auto}
-#description::backdrop {background:rgb(6 10 38/.55)}
+#description::backdrop {background:rgb(6 11 37/.55)}
 #close-description {position:sticky;z-index:1;float:right;top:14px;margin:14px 14px -64px 0;width:42px;height:42px;border:0;color:var(--ink);background:var(--white)}
 .description-photo {width:100%;height:clamp(170px,29vh,290px);object-fit:cover}
 .description-content {padding:clamp(20px,3vw,34px);font-size:15px}
@@ -448,7 +466,7 @@ html:has(#description[open]) {overflow:hidden}
 @media(max-width:960px) {
   #mobile-next {
     display:flex;align-items:center;justify-content:space-between;position:fixed;inset:auto 0 0;z-index:20;
-    background:var(--paper);padding:10px var(--page-edge) max(10px,env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgb(6 10 38/.08);
+    background:var(--paper);padding:10px var(--page-edge) max(10px,env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgb(6 11 37/.08);
     font-size:13px;border-top:1px solid var(--line);
   }
   #mobile-next strong {display:block;font-size:20px;font-weight:600;line-height:1.15;letter-spacing:-.02em}
@@ -458,11 +476,11 @@ html:has(#description[open]) {overflow:hidden}
   .offer-main {grid-template-columns:155px minmax(0,1fr)}
 }
 @media(max-width:639px) {
-  #checkout-steps {gap:6px;font-size:12px;justify-content:space-between;margin-bottom:24px}
+  #checkout-steps {gap:6px;font-size:12px;justify-content:space-between;margin-bottom:16px}
   #checkout-steps li {flex-direction:column;gap:4px;position:relative;flex:1}
   #checkout-steps li:not(:last-child)::after {position:absolute;width:calc(100% - 32px);left:calc(50% + 14px);top:12px;margin:0}
-  .booking-route {margin:18px 0 22px;--route-height:44px;font-size:14px}
-  #request-title {font-size:36px}
+  .booking-route {margin:14px 0 18px;--route-height:44px;font-size:14px}
+  #request-title {font-size:29px}
   #stage-label {font-size:11px}
   #request-intro {font-size:15px}
   #time-field {min-width:0}
@@ -492,11 +510,6 @@ html:has(#description[open]) {overflow:hidden}
   .adjust output {min-width:30px}
   .suggestion-tools {display:grid;gap:6px;margin:12px 0 18px}
   #suggestion-list {grid-template-columns:1fr;gap:24px}
-  .return-route {padding:13px 10px 13px 14px;gap:8px}
-  .return-route img {display:none}
-  .return-route .fare {font-size:16px;flex-direction:column;align-items:flex-end;gap:2px}
-  .return-name {font-size:16px}
-  .return-name .offer-facts {font-size:12px}
   .offer-heading .fare:has(del) {flex-direction:column;align-items:flex-end;gap:2px}
   .suggestion-photo {aspect-ratio:2.15}
   .suggestion-meta {margin-bottom:4px}
@@ -509,7 +522,7 @@ html:has(#description[open]) {overflow:hidden}
   .route-control i {font-size:14px}
   .offer-heading {font-size:17px}
   .offer.custom .offer-heading {font-size:15px}
-  #request-title {font-size:33px}
+  #request-title {font-size:27px}
   #mobile-next .btn {padding-inline:13px}
 }
 @media(max-width:360px) {
@@ -530,7 +543,7 @@ html:has(#description[open]) {overflow:hidden}
 .other-services summary b {margin-left:auto;font-weight:550}
 .other-services p {padding:0}
 @media(max-height:820px) {
-  #request[data-stage=editor]:has(.other-services) .map-preview {display:none}
+  #request:has(.other-services) .map-preview {height:166px}
 }
 @media(max-width:960px) {
   .booking .whatsapp-float {display:none}
@@ -541,17 +554,19 @@ html:has(#description[open]) {overflow:hidden}
 #preview-button svg {font-size:15px}
 html:has(#preview-settings[open]) {overflow:hidden}
 #preview-settings {width:min(540px,94vw);max-width:94vw;max-height:90svh;padding:clamp(18px,3vw,30px);margin:auto;border-radius:20px;background:var(--paper);color:var(--ink)}
-#preview-settings::backdrop {background:rgb(6 10 38/.55)}
+#preview-settings::backdrop {background:rgb(6 11 37/.55)}
 .preview-head {display:flex;align-items:center;justify-content:space-between}
 #preview-settings :is(.round,.btn) {flex:none}
 #preview-settings .round {height:36px;width:36px}
 #preview-title {font:500 26px/1.2 var(--font-body);letter-spacing:-.04em}
 #preview-settings p {font-size:14px;color:var(--muted);margin:10px 0 16px}
 #preview-settings .contact-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#preview-settings .preview-times {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+#preview-settings .preview-times button {min-height:36px}
 #preview-settings fieldset {margin-top:22px;border-top:1px solid var(--line)}
 #preview-settings legend {font-size:16px;letter-spacing:-.02em;font-weight:550;padding-right:10px;margin-bottom:10px}
 #preview-settings label {font-size:14px;font-weight:500;min-width:0}
-#preview-settings .contact-grid :is(input,select) {display:block;width:100%;height:42px;padding:6px 9px;margin-top:4px;background:white;border-radius:8px;font-size:15px;border:1px solid var(--line-strong)}
+#preview-settings .contact-grid input:not([type=hidden]) {display:block;width:100%;height:42px;padding:6px 9px;margin-top:4px;background:white;border-radius:8px;font-size:15px;border:1px solid var(--line-strong)}
 #preview-settings input[type=checkbox] {width:16px;height:16px;accent-color:var(--bay)}
 #preview-settings fieldset:not(.contact-grid) {display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #preview-settings fieldset:not(.contact-grid) label {display:flex;align-items:center;gap:8px;cursor:pointer}
@@ -560,7 +575,99 @@ html:has(#preview-settings[open]) {overflow:hidden}
   #preview-button {font-size:12px}
   #go-back {font-size:13px;min-height:20px}
   #preview-settings .contact-grid {gap:10px}
-  #preview-settings .contact-grid :is(input,select) {padding:4px}
+  #preview-settings .contact-grid input:not([type=hidden]) {padding:4px}
   #preview-settings label {font-size:13px}
 }
 
+/* Guest details */
+#details>h2 {margin-top:5px}
+.quick-login {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px 10px 20px;border:1px solid var(--line);border-radius:var(--radius);background:white;
+}
+.quick-login button {display:inline-flex;align-items:center;min-height:44px;gap:12px;font-weight:550;letter-spacing:-.02em}
+.quick-login .login-guest {text-align:left}
+.quick-login i {font-size:20px}
+.quick-login .dismiss-login {width:40px;justify-content:center;flex:none;color:var(--muted)}
+.quick-login .login-guest:hover {color:var(--bay)}
+.phone-field {min-width:0}
+.phone-input {
+  margin-top:7px;display:flex;align-items:stretch;background:white;border-radius:10px;
+  border:1px solid var(--line-strong);min-height:52px;
+}
+.phone-prefix {position:relative;display:flex;align-items:center;gap:9px;padding-inline:14px 11px;border-right:1px solid var(--line);white-space:nowrap}
+#phone-code {font-size:16px;letter-spacing:.01em;font-weight:500}
+.phone-input:focus-within {outline:1.5px solid var(--bay);outline-offset:-1px}
+.phone-prefix:focus-within {background:var(--stone);border-radius:10px 0 0 10px}
+#guest-phone {margin:0;outline:none;border:none;background:transparent;padding-inline:12px}
+#details .invoice-check {display:flex;align-items:center;gap:11px;width:fit-content;cursor:pointer;font-weight:450;min-height:36px}
+.invoice-check input {height:19px;width:19px;padding:0;margin:0;accent-color:var(--ink);cursor:pointer}
+.billing-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.special-requests {background:white;border:1px solid var(--line);border-radius:12px}
+.special-requests summary {padding:17px 18px;font-size:16px}
+.special-requests textarea {display:block;width:calc(100% - 32px);max-width:100%;margin:0 16px 16px}
+@media(max-width:639px) {
+  .billing-fields {grid-template-columns:1fr}
+  .quick-login {padding:6px 6px 6px 12px;gap:4px}
+  .quick-login button {font-size:15px;gap:8px}
+  .phone-prefix {gap:6px;padding-inline:10px}
+}
+
+
+.pick-field {display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:44px}
+.pick-field svg {font-size:17px;flex:none}
+#preview-settings .pick-field {display:flex;width:100%;margin-top:4px;padding:8px 10px;background:white;border-radius:8px;font-size:15px;border:1px solid var(--line-strong);text-align:left}
+#preview-settings .pick-field span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#preview-settings input[type=checkbox],#details .invoice-check input {appearance:none;border:1px solid var(--line-strong);border-radius:4px}
+#preview-settings input[type=checkbox]:checked,#details .invoice-check input:checked {background:var(--ink);border-color:var(--ink)}
+.phone-prefix {cursor:pointer}
+
+/* The itinerary starts with a few choices. Keep the route and notes in the same column. */
+#stage-label:empty {display:none}
+#trip-ideas>* {border-top:1px solid var(--line);min-width:0;padding:21px 0 23px}
+#request.tailored :is(#trip-ideas legend,#trip-ideas h2,#stay h2,.service-details h2) {
+  font:400 clamp(23px,1.85vw,28px)/1.16 var(--font-display);letter-spacing:-.025em;
+}
+#trip-ideas legend {float:left;width:100%}
+#trip-ideas legend+* {clear:left}
+#trip-ideas p,.tailored #stay-info {font-size:14px;color:var(--muted);padding-top:6px;margin:0;text-wrap:pretty}
+.idea-choices {display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
+.idea-choices button,.tailored .stay-options label {
+  border-radius:24px;padding:8px 16px;border:1px solid var(--line-strong);min-height:40px;
+  font-size:14px;font-weight:500;line-height:1.45;transition:background .22s,color .22s,border-color .22s;
+}
+@media (hover:hover) {
+  .idea-choices button:hover,.tailored .stay-options label:hover {border-color:var(--ink)}
+}
+.idea-choices button[aria-pressed=true] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.idea-add {display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line-strong);margin-top:12px}
+.idea-add:focus-within {border-color:var(--ink)}
+.idea-add>i {color:var(--bay)}
+.idea-add input {background:none;border:0;outline:none;flex:1;min-width:0;height:46px;font-size:15px}
+.idea-add button {display:flex;align-items:center;gap:4px;min-height:44px;font-weight:550;font-size:14px}
+.idea-add button:disabled,#idea-route button:disabled {opacity:.4;cursor:default}
+#idea-route {counter-reset:stop}
+#idea-route li {
+  counter-increment:stop;display:grid;grid-template-columns:30px minmax(0,1fr) repeat(3,40px);align-items:center;
+  font-size:15px;overflow-wrap:anywhere;min-height:49px;border-bottom:1px solid var(--line);
+}
+#idea-route li::before {content:counter(stop,decimal-leading-zero);font:500 12px var(--font-body);color:#856b46}
+#idea-route button {display:grid;place-items:center;min-height:40px;border-radius:50%}
+#idea-route button:enabled:hover {background:var(--stone)}
+#idea-route svg {width:17px}
+#trip-brief {
+  width:100%;margin-top:13px;border:1px solid var(--line-strong);border-radius:10px;padding:12px 15px;
+  background:var(--white);font:400 16px/1.5 var(--font-body);resize:vertical;display:block;
+}
+#trip-brief:focus-visible {outline:1px solid var(--ink);outline-offset:-1px}
+#trip-brief::placeholder,.idea-add input::placeholder {color:var(--muted)}
+.tailored :is(#stay,.service-details) {border-top:1px solid var(--line);margin:0;padding:21px 0 23px}
+.tailored .stay-options {margin-top:14px}
+.tailored .line-item .idea-path {color:var(--ink);font-weight:550;margin:10px 0 6px}
+.tailored #estimate {font:400 25px/1.25 var(--font-display);letter-spacing:-.03em}
+@media(max-width:639px) {
+  .idea-choices button,.tailored .stay-options label {font-size:13px;padding:8px 13px}
+  .idea-add input {font-size:16px}
+  #idea-route li {grid-template-columns:26px minmax(0,1fr) repeat(3,44px)}
+  #idea-route button {min-height:44px}
+}

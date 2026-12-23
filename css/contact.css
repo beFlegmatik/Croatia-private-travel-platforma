@@ -1,61 +1,135 @@
-.contact-banner img {object-position:50% 77%}
-
-.contact-methods {
-  display:grid;grid-template-columns:1fr minmax(270px,1fr) 1fr;
-  padding-block:clamp(36px,3.8vw,66px) clamp(64px,6.3vw,110px);
-}
-.contact-methods > * {
-  display:grid;justify-items:center;gap:6px;min-width:0;
-  text-align:center;transition:opacity .24s;
-}
-.contact-methods i {font-size:30px;margin-bottom:10px;color:var(--bay)}
-.contact-methods svg {stroke-width:1.35}
-.contact-methods strong {font:500 var(--card-size)/1.22 var(--font-body);letter-spacing:-.03em}
-.contact-methods span {overflow-wrap:anywhere;max-width:100%}
-@media (hover:hover) {
-  .contact-methods a:hover {opacity:.74}
-}
-
+/* Keep the direct lines beside the enquiry, with the time at the Split office. */
+.contact-page .header-inner,.contact-layout {max-width:1200px}
 .contact-layout {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(44px,6vw,104px);
-  padding-bottom:clamp(72px,8.3vw,148px);
+  display:grid;grid-template-columns:45fr 49fr;grid-template-rows:auto 1fr;
+  column-gap:clamp(48px,7vw,112px);padding-block:calc(var(--bar-h) + clamp(32px,4vw,70px)) clamp(64px,6.6vw,112px);
 }
-.contact-layout .map-preview {grid-area:1/1;min-height:320px}
-#enquiry {min-width:0}
-#enquiry-title + p {margin:16px 0 28px;color:var(--muted);text-wrap:pretty}
-.enquiry-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
-.enquiry-fields label {font-size:var(--ui-size);font-weight:550}
+.enquiry-intro {grid-column:2;align-self:start;padding:4px 0 clamp(25px,2.4vw,40px)}
+.enquiry-intro h1 {font-size:clamp(42px,4.2vw,64px);letter-spacing:-.038em;line-height:1.04}
+.enquiry-intro p {margin-top:14px;max-width:48ch;color:var(--muted);font-size:clamp(16px,1.22vw,18px);text-wrap:pretty}
+.contact-team {grid-area:1/1/3/2;display:flex;flex-direction:column;min-width:0}
+.contact-view {
+  flex:1;position:relative;display:flex;align-items:flex-end;isolation:isolate;
+  overflow:hidden;border-radius:var(--radius);background:var(--ink);color:var(--white);min-height:320px;
+}
+.contact-view img {z-index:-2;object-position:49% 55%}
+.contact-view::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#060b25cd 0%,#060b2555 28%,transparent 55%);
+}
+.contact-caption {
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;
+  padding:clamp(22px,2.4vw,38px);
+}
+.contact-caption h2 {font-size:clamp(30px,2.5vw,40px);line-height:1.1}
+#split-clock,.view-location {display:flex;gap:6px;align-items:center;font-size:var(--small-size)}
+#split-clock {margin-top:8px;font-variant-numeric:tabular-nums}
+#split-clock svg {font-size:17px;margin-right:2px}
+.view-location {white-space:nowrap;min-height:44px;margin-bottom:-10px;font-weight:500}
+.view-location i {font-size:17px}
+.view-location span {border-bottom:1px solid #ffffff99;transition:border-color .25s}
+.view-location:hover span {border-color:currentColor}
+.contact-methods {margin-top:14px}
+.contact-methods a {
+  display:grid;grid-template-columns:22px auto 1fr;align-items:center;gap:12px;
+  min-height:54px;padding:12px 0;font-size:var(--ui-size);color:var(--muted);
+}
+.contact-methods a+a {border-top:1px solid var(--line)}
+.contact-methods i {font-size:20px;color:var(--ink)}
+.contact-methods svg {stroke-width:1.35}
+.contact-methods strong {
+  text-align:right;overflow-wrap:anywhere;letter-spacing:-.01em;
+  font-size:var(--body-size);font-weight:500;color:var(--ink);
+}
+.contact-methods a:hover strong,.via-chat:hover span {text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.contact-page [data-icon="whatsapp"] svg {fill:currentColor;fill-rule:evenodd;stroke:none}
+.contact-page .whatsapp-float {display:none}
+html:has(#location-map[open]) {overflow:hidden}
+#location-map {
+  margin:auto;width:min(760px,92vw);max-height:92dvh;background:var(--paper);color:var(--ink);
+  padding:clamp(15px,2vw,28px);border:0;border-radius:var(--panel-radius);
+}
+#location-map::backdrop {background:#060b256b;backdrop-filter:blur(8px)}
+#location-map h2 {font:400 clamp(27px,2.6vw,38px)/1.1 var(--font-display)}
+#location-map .map-preview {height:clamp(192px,58dvh,500px);border-radius:var(--radius)}
+
+#enquiry {min-width:0;grid-column:2;align-self:start}
+.enquiry-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(20px,2.2vw,34px)}
+.enquiry-fields label {display:block;font-size:var(--ui-size);font-weight:550}
 .enquiry-fields small {font-size:var(--caption-size);font-weight:400;color:var(--muted)}
 .enquiry-fields .wide {grid-column:1/-1}
 .enquiry-fields :is(input,textarea) {
-  display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid var(--field-border);border-radius:10px;
-  font:400 var(--body-size)/1.4 var(--font-body);background:var(--white);
+  display:block;width:100%;padding:8px 0;min-height:44px;
+  scroll-margin-top:36px;
+  border:0;border-radius:0;background:transparent;
+  font:400 16px/1.5 var(--font-body);color:var(--ink);appearance:none;
 }
-.enquiry-fields textarea {resize:vertical}
-.enquiry-fields input::placeholder {color:var(--muted);opacity:1}
-.enquiry-fields :is(input,textarea):focus {outline:1.5px solid var(--bay);outline-offset:-1px}
-.enquiry-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:24px}
+.enquiry-fields input[type=hidden] {display:none}
+.enquiry-fields :is(label>input,textarea,.phone-input,.enquiry-party) {
+  margin-top:3px;border-bottom:1px solid var(--line-strong);transition:border-color .22s,box-shadow .22s;
+}
+.enquiry-fields :is(label>input,textarea,.phone-input,.enquiry-party):focus-within {
+  border-color:var(--ink);box-shadow:0 1px var(--ink);
+}
+.enquiry-fields :is(input,textarea):focus {outline:0}
+.enquiry-fields :is(input,textarea)::placeholder {color:var(--muted);opacity:.85}
+.enquiry-fields textarea {resize:none;field-sizing:content;min-height:90px;max-height:210px}
+.phone-input,.phone-prefix,.enquiry-party {display:flex;align-items:center}
+.phone-prefix {position:relative;gap:7px;min-height:44px;font-size:15px;white-space:nowrap}
+.phone-prefix::after {content:"";height:18px;border-right:1px solid var(--line);margin:0 12px 0 4px}
+.enquiry-party {display:grid;grid-template-columns:40px 1fr 40px}
+.enquiry-party input {text-align:center;appearance:textfield;font-variant-numeric:tabular-nums}
+.enquiry-party input::placeholder {font-size:14px}
+.enquiry-party button {width:40px;min-height:44px;font-size:18px}
+.enquiry-party button:first-child {justify-content:flex-start}
+.enquiry-party button:last-of-type {justify-content:flex-end}
+.enquiry-party button:enabled:hover,.phone-prefix:hover {color:var(--muted)}
+.enquiry-party button:disabled {opacity:.3}
+.enquiry-actions {display:flex;align-items:center;gap:12px clamp(22px,2.4vw,38px);margin-top:28px;flex-wrap:wrap}
+.enquiry-actions button {gap:10px;font-weight:500;font-size:15px}
+.enquiry-actions .btn {padding-inline:26px}
+.via-chat {min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.via-chat i {font-size:20px}
 #enquiry-status:not(:empty) {font-size:var(--small-size);color:var(--muted);margin-top:14px;overflow-wrap:anywhere;text-wrap:pretty}
-noscript p {padding-bottom:48px;text-align:center}
-noscript a {text-decoration:underline}
 
-@media(max-width:960px) {
-  .contact-layout {max-width:700px;grid-template-columns:minmax(0,1fr);gap:42px}
-  .contact-layout .map-preview {grid-area:auto;min-height:0;aspect-ratio:1.85}
+@media(max-width:1023px) {
+  .contact-layout {column-gap:5vw;grid-template-columns:43fr 52fr}
+  .contact-caption h2 {font-size:26px}
+  .contact-methods a {gap:7px}
+  .contact-methods strong {font-size:15px}
+  .enquiry-actions {column-gap:18px}
+  .enquiry-actions .btn {padding-inline:18px}
 }
-@media(max-width:767px) {
-  .contact-layout {padding-bottom:66px}
-  .contact-methods {padding-block:24px 48px;grid-template-columns:1fr;gap:20px}
-  .contact-methods > * {grid-template-columns:38px minmax(0,1fr);gap:2px 14px;text-align:left;justify-items:start}
-  .contact-methods i {grid-row:1/3;place-self:center;font-size:25px;margin:0}
-  .contact-methods span {font-size:var(--ui-size)}
-  .contact-layout .map-preview {aspect-ratio:1.5;min-height:230px}
-  #enquiry-title + p {margin:12px 0 22px}
-  .enquiry-fields {gap:16px}
+@media(max-width:849px) {
+  .contact-page .header-inner,.contact-layout {max-width:600px}
+  .contact-layout {display:block;padding-block:calc(var(--bar-h) + 30px) 60px}
+  .enquiry-intro {padding:0 0 22px}
+  .enquiry-intro h1 {font-size:clamp(37px,9vw,48px)}
+  .enquiry-intro p {margin-top:10px}
+  .contact-view {min-height:0;aspect-ratio:1.95}
+  .contact-caption {padding:18px 20px}
+  .contact-caption h2 {font-size:28px}
+  #split-clock {margin-top:4px}
+  .contact-methods {margin-top:6px}
+  .contact-methods a {padding-block:10px;min-height:48px}
+  .contact-methods i {font-size:18px}
+  .contact-methods a:last-child {border-bottom:1px solid var(--line)}
+  #enquiry {margin-top:32px}
 }
-@media(max-width:639px) {
-  .enquiry-fields {grid-template-columns:minmax(0,1fr)}
-  .enquiry-actions {flex-direction:column;gap:4px}
+@media(max-width:539px) {
+  .enquiry-fields {grid-template-columns:minmax(0,1fr);gap:18px}
+  .enquiry-actions {flex-direction:column;gap:6px}
   .enquiry-actions .btn {width:100%}
   #enquiry-status:not(:empty) {margin-top:6px;text-align:center}
+}
+@media(max-width:399px) {
+  .contact-methods a {font-size:14px}
+  .contact-methods strong {font-size:14px}
+  .contact-caption {padding:15px}
+  .contact-caption h2 {font-size:24px}
+}
+@media(max-width:359px) {
+  .contact-methods a {gap:4px}
+  .contact-caption h2 {font-size:22px}
+  .view-location,#split-clock {font-size:13px;gap:4px}
 }

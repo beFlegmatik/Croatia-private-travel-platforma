@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060a26">
+  <meta name="theme-color" content="#060b25">
   <title>Croatia travel journal | Croatia Private Travel</title>
   <meta name="description" content="Plan your trip to Croatia with guides to the islands, national parks, city connections and airport transfers from our team in Split.">
   <meta name="referrer" content="no-referrer">
@@ -11,15 +11,20 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="../images/favicon.svg">
   <link rel="stylesheet" href="../css/tailwind.css">
-  <link rel="stylesheet" href="../css/site.css">
-  <link rel="stylesheet" href="../css/listing.css">
-  <script defer src="../js/shared.js"></script>
-  <script defer src="../js/journeys.js"></script>
-  <script defer src="../js/navigation.js"></script>
+  <link rel="stylesheet" href="../css/site.css?v=46">
+  <link rel="stylesheet" href="../css/journal.css?v=46">
+  <script defer src="../js/shared.js?v=46"></script>
+  <script defer src="../js/controls.js?v=37"></script>
+  <script defer src="../js/translations.js?v=46"></script>
+  <script defer src="../js/journal-translations.js?v=40"></script>
+  <script defer src="../js/i18n.js?v=40"></script>
+  <script defer src="../js/journeys.js?v=40"></script>
+  <script defer src="../js/navigation.js?v=46"></script>
   <script defer src="../vendor/lenis.min.js"></script>
   <script defer src="../js/scroll.js" onload="startScrolling()"></script>
+  <script defer src="../js/journal.js?v=40"></script>
 </head>
-<body id="top" data-collection="journal">
+<body id="top" class="paper-nav" data-collection="journal">
 <a href="#main" class="skip">Skip to content</a>
 <header id="header" class="masthead">
   <div class="header-inner grid items-center">
@@ -29,152 +34,168 @@
   </div>
 </header>
 <div id="veil"></div>
-<main id="main">
-  <div class="page-banner">
-    <img class="cover" src="../images/island-wake.webp" alt="" width="1774" height="887" fetchpriority="high">
+<main id="main" class="journal-index wrap">
+  <header class="journal-heading">
     <h1>Notes from the Adriatic</h1>
-  </div>
-
-  <div class="collection wrap">
-    <div class="journal-intro editorial-copy text-center">
-      <p class="lead">On the road from Split to Dubrovnik, we’d leave a little time for Ston. Enough to walk the old walls, then settle in for a plate of oysters from the bay.</p>
-      <p class="lead">Here, our team in Split shares the advice we give our guests, from choosing the right ferry to Hvar to deciding when to visit the lakes at Plitvice.</p>
-      <p class="lead">We’ll soon share photos from our journeys on&nbsp;<strong>Instagram&nbsp;and&nbsp;Facebook.</strong></p>
+    <div class="journal-filters" hidden>
+      <div role="group" aria-label="Browse by topic">
+        <button type="button" id="all-stories" aria-pressed="true" aria-controls="stories">All stories</button>
+        <button type="button" id="planning-title" aria-pressed="false" aria-controls="stories">Planning your trip</button>
+        <button type="button" id="routes-title" aria-pressed="false" aria-controls="stories">Route guides</button>
+        <button type="button" id="cities-title" aria-pressed="false" aria-controls="stories">Getting around</button>
+        <button type="button" id="airports-title" aria-pressed="false" aria-controls="stories">Airport guides</button>
+      </div>
+      <button type="button" class="topic-picker" aria-haspopup="dialog"><span>All stories</span><i data-icon="chevron"></i></button>
+      <p class="story-count" role="status">Articles <span>22</span></p>
     </div>
+  </header>
 
-    <section aria-labelledby="planning-title">
-      <h2 id="planning-title">Planning your trip</h2>
-      <div class="articles grid">
-        <a href="https://croatia-tour-packages.com/blog/best-time-to-visit-croatia/" target="_blank" rel="noopener">
-          <div><img src="../images/rovinj.webp" alt="The old town of Rovinj"></div>
-          <h3>When to visit Croatia<i data-icon="up-right"></i></h3>
-          <p>A month-by-month guide to the island season, quieter cities and days on the water.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/krka-or-plitvice/" target="_blank" rel="noopener">
-          <div><img src="../images/krka-waterfalls.webp" alt="Waterfalls in Krka National Park"></div>
-          <h3>Krka or Plitvice Lakes?<i data-icon="up-right"></i></h3>
-          <p>Compare the walks, the waterfalls and the journey from your base on the coast.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/split-or-dubrovnik/" target="_blank" rel="noopener">
-          <div><img src="../images/split-peristyle.webp" alt="The Peristyle of Diocletian’s Palace in Split"></div>
-          <h3>Split or Dubrovnik?<i data-icon="up-right"></i></h3>
-          <p>Which city suits your plans for island trips, old streets and days by the sea?</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/blue-cave-croatia/" target="_blank" rel="noopener">
-          <div><img src="../images/vis.webp" loading="lazy" alt="A sheltered cove between the cliffs of Vis"></div>
-          <h3>Visiting the Blue Cave<i data-icon="up-right"></i></h3>
-          <p>Choose a boat from Split, Hvar or Vis and find out when the cave glows blue.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/elaphiti-islands/" target="_blank" rel="noopener">
-          <div><img src="../images/contact-adriatic.webp" loading="lazy" alt="A boat approaching a wooded island in the Adriatic"></div>
-          <h3>The Elaphiti Islands<i data-icon="up-right"></i></h3>
-          <p>Spend a day on Koločep, Lopud and Šipan, a short boat ride from Dubrovnik.</p>
-        </a>
+  <div class="story-grid" id="stories">
+    <a class="journal-card story-lead" data-topic="planning-title" href="split-or-dubrovnik/index.html">
+      <div class="lead-photos">
+        <div class="journal-photo"><img src="../images/dubrovnik-dusk.webp" alt="The walled city of Dubrovnik at dusk" width="1600" height="1066" fetchpriority="high"></div>
+        <div class="journal-photo"><img src="../images/split-peristyle.webp" alt="The Peristyle of Diocletian’s Palace in Split" width="960" height="640"></div>
       </div>
-    </section>
-
-    <section class="section" aria-labelledby="routes-title">
-      <h2 id="routes-title">Route guides</h2>
-      <div class="articles grid">
-        <a href="https://croatia-tour-packages.com/blog/how-to-get-from-split-to-dubrovnik/" target="_blank" rel="noopener">
-          <div><img src="../images/dubrovnik-harbour.webp" loading="lazy" alt="The Old Port of Dubrovnik"></div>
-          <h3>From Split to Dubrovnik<i data-icon="up-right"></i></h3>
-          <p>By road or by sea? Pick a route that leaves time for the stops you have in mind.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/how-to-get-from-split-to-hvar/" target="_blank" rel="noopener">
-          <div><img src="../images/hvar-harbour.webp" loading="lazy" alt="Hvar Town and its harbour"></div>
-          <h3>From Split to Hvar<i data-icon="up-right"></i></h3>
-          <p>Which boat takes you to Hvar Town, and where does the car ferry dock?</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/how-to-get-from-dubrovnik-to-kotor/" target="_blank" rel="noopener">
-          <div><img src="../images/kotor-bay.webp" loading="lazy" alt="The Bay of Kotor seen from the mountain road"></div>
-          <h3>Dubrovnik to Kotor<i data-icon="up-right"></i></h3>
-          <p>Compare travel times and see what to expect at the Montenegrin border.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/how-to-get-from-zagreb-to-plitvice-lakes/" target="_blank" rel="noopener">
-          <div><img src="../images/plitvice-boardwalk.webp" loading="lazy" alt="A wooden path across the Plitvice Lakes"></div>
-          <h3>Zagreb to Plitvice Lakes<i data-icon="up-right"></i></h3>
-          <p>How much time will you have to walk the lakes on a day trip from Zagreb?</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/how-to-get-from-zadar-to-split/" target="_blank" rel="noopener">
-          <div><img src="../images/trogir-aerial.webp" loading="lazy" alt="The island town of Trogir seen from above"></div>
-          <h3>From Zadar to Split<i data-icon="up-right"></i></h3>
-          <p>Take the bus or drive south with a stop in Šibenik or Trogir.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/how-to-get-from-dubrovnik-to-mostar/" target="_blank" rel="noopener">
-          <div><img src="../images/mostar-bridge-day.webp" loading="lazy" alt="The Old Bridge over the Neretva in Mostar"></div>
-          <h3>Dubrovnik to Mostar<i data-icon="up-right"></i></h3>
-          <p>Plan your border crossing and choose a stop on the way to the Old Bridge.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/how-to-get-from-zagreb-to-split/" target="_blank" rel="noopener">
-          <div><img src="../images/plitvice-lakes.webp" loading="lazy" alt="Turquoise water between the wooded banks of Plitvice Lakes"></div>
-          <h3>From Zagreb to Split<i data-icon="up-right"></i></h3>
-          <p>Compare the train, flight and drive, including a stop at Plitvice Lakes.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/zagreb-to-ljubljana-and-lake-bled/" target="_blank" rel="noopener">
-          <div><img src="../images/bled-island.webp" loading="lazy" alt="The island church on Lake Bled"></div>
-          <h3>Zagreb to Ljubljana and Bled<i data-icon="up-right"></i></h3>
-          <p>Can you see Ljubljana and Lake Bled in a day from Zagreb?</p>
-        </a>
+      <div class="lead-text">
+        <span class="story-topic">Planning your trip</span>
+        <div class="journal-pick">
+          <svg width="48" height="32" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 22c5-3 9 2 14 0s9 2 14 0 9 2 15 0M5 26c5-3 9 2 14 0s9 2 14 0 8 1 11 0M15 30c5-2 9 2 15 0M8 17h27l-4 4M10 19l2 3M21 1v14H9C14 11 19 5 21 1ZM24 4l8 11h-8z"/>
+            <circle cx="39" cy="8" r="4.3"/>
+          </svg>
+          <span>Editor’s pick</span>
+        </div>
+        <h2>Split or Dubrovnik?</h2>
+        <p>Morning ferries from Split or an evening stroll through Dubrovnik’s Old Port? Our local team helps you choose where to stay.</p>
+        <span class="story-read">Read the story</span>
       </div>
-    </section>
-
-    <section class="section" aria-labelledby="cities-title">
-      <h2 id="cities-title">Getting around</h2>
-      <div class="articles grid">
-        <a href="https://croatia-tour-packages.com/blog/getting-around-from-split/" target="_blank" rel="noopener">
-          <div><img src="../images/split-riva.webp" loading="lazy" alt="Split’s waterfront promenade"></div>
-          <h3>Travelling from Split<i data-icon="up-right"></i></h3>
-          <p>Find your pick-up point and compare routes to Dubrovnik, Zagreb and Zadar.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/getting-around-from-dubrovnik/" target="_blank" rel="noopener">
-          <div><img src="../images/dubrovnik.webp" loading="lazy" alt="The fortress of Lovrijenac on the Dubrovnik coast"></div>
-          <h3>Travelling from Dubrovnik<i data-icon="up-right"></i></h3>
-          <p>Where to meet your driver near the Old Town for trips to Split or Kotor.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/getting-around-from-sibenik/" target="_blank" rel="noopener">
-          <div><img src="../images/sibenik-cathedral.webp" loading="lazy" alt="The Cathedral of St James in Šibenik"></div>
-          <h3>Travelling from Šibenik<i data-icon="up-right"></i></h3>
-          <p>Compare the two nearest airports and plan your trip along the coast.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/getting-around-from-zadar/" target="_blank" rel="noopener">
-          <div><img src="../images/zadar-st-donatus.webp" loading="lazy" alt="The Church of St Donatus and the bell tower in Zadar"></div>
-          <h3>Travelling from Zadar<i data-icon="up-right"></i></h3>
-          <p>Plan a stop in Trogir on the way to Split or head inland to Plitvice Lakes.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/getting-around-from-zagreb/" target="_blank" rel="noopener">
-          <div><img src="../images/zagreb-art-pavilion.webp" loading="lazy" alt="The Art Pavilion on King Tomislav Square in Zagreb"></div>
-          <h3>Travelling from Zagreb<i data-icon="up-right"></i></h3>
-          <p>Compare routes from the capital to Istria, the Dalmatian coast and Slovenia.</p>
-        </a>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="airports-title">
-      <h2 id="airports-title">Airport guides</h2>
-      <div class="articles grid">
-        <a href="https://croatia-tour-packages.com/blog/split-airport-to-split-city-centre/" target="_blank" rel="noopener">
-          <div><img src="../images/split-bell-tower.webp" loading="lazy" alt="The bell tower of the Cathedral of St Domnius in Split"></div>
-          <h3>Split Airport<i data-icon="up-right"></i></h3>
-          <p>Get to Split or Trogir by bus, taxi or private car after you land.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/dubrovnik-airport-to-old-town/" target="_blank" rel="noopener">
-          <div><img src="../images/dubrovnik-old-town.webp" loading="lazy" alt="Dubrovnik’s Old Town and harbour in evening light"></div>
-          <h3>Dubrovnik Airport<i data-icon="up-right"></i></h3>
-          <p>See where the airport shuttle and taxis stop outside the Old Town walls.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/zagreb-airport-to-city-centre/" target="_blank" rel="noopener">
-          <div><img src="../images/zagreb-st-marks-church.webp" loading="lazy" alt="The tiled roof of St Mark’s Church in Zagreb"></div>
-          <h3>Zagreb Airport<i data-icon="up-right"></i></h3>
-          <p>Compare the airport shuttle and city bus, or head straight to the coast.</p>
-        </a>
-        <a href="https://croatia-tour-packages.com/blog/zadar-airport-to-zadar-city-centre/" target="_blank" rel="noopener">
-          <div><img src="../images/coast-drive.webp" loading="lazy" alt="A car on the coastal road beside the Adriatic"></div>
-          <h3>Zadar Airport<i data-icon="up-right"></i></h3>
-          <p>Find your way into Zadar or travel directly to Šibenik or Split.</p>
-        </a>
-      </div>
-    </section>
+    </a>
+    <a class="journal-card" data-topic="planning-title" href="best-time-to-visit-croatia/index.html">
+      <div class="journal-photo"><img src="../images/rovinj.webp" alt="The old town of Rovinj"></div>
+      <span class="story-topic">Planning your trip</span>
+      <h2>When to visit Croatia</h2>
+      <p>A month-by-month guide to the island season, quieter cities and days on the water.</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="how-to-get-from-split-to-hvar/index.html">
+      <div class="journal-photo"><img src="../images/island-wake.webp" alt="A boat crossing the Adriatic"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>From Split to Hvar</h2>
+      <p>Which boat takes you to Hvar Town, and where does the car ferry dock?</p>
+    </a>
+    <a class="journal-card" data-topic="cities-title" href="getting-around-from-sibenik/index.html">
+      <div class="journal-photo"><img src="../images/sibenik-cathedral.webp" alt="The Cathedral of St James in Šibenik"></div>
+      <span class="story-topic">Getting around</span>
+      <h2>Travelling from Šibenik</h2>
+      <p>Compare the two nearest airports and plan your trip along the coast.</p>
+    </a>
+    <a class="journal-card" data-topic="planning-title" href="krka-or-plitvice/index.html">
+      <div class="journal-photo"><img loading="lazy" src="../images/krka-waterfalls.webp" alt="Waterfalls in Krka National Park"></div>
+      <span class="story-topic">Planning your trip</span>
+      <h2>Krka or Plitvice Lakes?</h2>
+      <p>Compare the walks, the waterfalls and the journey from your base on the coast.</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="how-to-get-from-dubrovnik-to-kotor/index.html">
+      <div class="journal-photo"><img src="../images/kotor-bay.webp" loading="lazy" alt="The Bay of Kotor seen from the mountain road"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>Dubrovnik to Kotor</h2>
+      <p>Compare travel times and see what to expect at the Montenegrin border.</p>
+    </a>
+    <a class="journal-card" data-topic="airports-title" href="split-airport-to-split-city-centre/index.html">
+      <div class="journal-photo"><img loading="lazy" src="../images/split-bell-tower.webp" alt="The bell tower of the Cathedral of St Domnius in Split"></div>
+      <span class="story-topic">Airport guides</span>
+      <h2>Split Airport</h2>
+      <p>Get to Split or Trogir by bus, taxi or private car after you land.</p>
+    </a>
+    <a class="journal-card" data-topic="planning-title" href="blue-cave-croatia/index.html">
+      <div class="journal-photo"><img src="../images/vis.webp" loading="lazy" alt="A sheltered cove between the cliffs of Vis"></div>
+      <span class="story-topic">Planning your trip</span>
+      <h2>Visiting the Blue Cave</h2>
+      <p>Plan a day on the water from Split, Hvar or Vis and leave room for a change of course.</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="how-to-get-from-split-to-dubrovnik/index.html">
+      <div class="journal-photo"><img src="../images/dubrovnik-harbour.webp" loading="lazy" alt="The Old Port of Dubrovnik"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>From Split to Dubrovnik</h2>
+      <p>By road or by sea? Pick a route that leaves time for the stops you have in mind.</p>
+    </a>
+    <a class="journal-card" data-topic="cities-title" href="getting-around-from-zagreb/index.html">
+      <div class="journal-photo"><img src="../images/zagreb-art-pavilion.webp" loading="lazy" alt="The Art Pavilion on King Tomislav Square in Zagreb"></div>
+      <span class="story-topic">Getting around</span>
+      <h2>Travelling from Zagreb</h2>
+      <p>Compare routes from the capital to Istria, the Dalmatian coast and Slovenia.</p>
+    </a>
+    <a class="journal-card" data-topic="planning-title" href="elaphiti-islands/index.html">
+      <div class="journal-photo"><img src="../images/contact-adriatic.webp" loading="lazy" alt="A boat approaching a wooded island in the Adriatic"></div>
+      <span class="story-topic">Planning your trip</span>
+      <h2>The Elaphiti Islands</h2>
+      <p>Spend a day on Koločep, Lopud and Šipan, a short boat ride from Dubrovnik.</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="how-to-get-from-zagreb-to-plitvice-lakes/index.html">
+      <div class="journal-photo"><img src="../images/plitvice-boardwalk.webp" loading="lazy" alt="A wooden path across the Plitvice Lakes"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>Zagreb to Plitvice Lakes</h2>
+      <p>How much time will you have to walk the lakes on a day trip from Zagreb?</p>
+    </a>
+    <a class="journal-card" data-topic="cities-title" href="getting-around-from-dubrovnik/index.html">
+      <div class="journal-photo"><img src="../images/dubrovnik.webp" loading="lazy" alt="The fortress of Lovrijenac on the Dubrovnik coast"></div>
+      <span class="story-topic">Getting around</span>
+      <h2>Travelling from Dubrovnik</h2>
+      <p>Where to meet your driver near the Old Town for trips to Split or Kotor.</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="how-to-get-from-zagreb-to-split/index.html">
+      <div class="journal-photo"><img src="../images/plitvice-lakes.webp" loading="lazy" alt="Turquoise water between the wooded banks of Plitvice Lakes"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>From Zagreb to Split</h2>
+      <p>Compare the train, flight and drive, including a stop at Plitvice Lakes.</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="how-to-get-from-dubrovnik-to-mostar/index.html">
+      <div class="journal-photo"><img src="../images/mostar-bridge-day.webp" loading="lazy" alt="The Old Bridge over the Neretva in Mostar"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>Dubrovnik to Mostar</h2>
+      <p>Plan your border crossing and choose a stop on the way to the Old Bridge.</p>
+    </a>
+    <a class="journal-card" data-topic="cities-title" href="getting-around-from-zadar/index.html">
+      <div class="journal-photo"><img src="../images/zadar-st-donatus.webp" loading="lazy" alt="The Church of St Donatus and the bell tower in Zadar"></div>
+      <span class="story-topic">Getting around</span>
+      <h2>Travelling from Zadar</h2>
+      <p>Plan a stop in Trogir on the way to Split or head inland to Plitvice Lakes.</p>
+    </a>
+    <a class="journal-card" data-topic="airports-title" href="dubrovnik-airport-to-old-town/index.html">
+      <div class="journal-photo"><img src="../images/dubrovnik-old-town.webp" loading="lazy" alt="Dubrovnik’s Old Town and harbour in evening light"></div>
+      <span class="story-topic">Airport guides</span>
+      <h2>Dubrovnik Airport</h2>
+      <p>Plan the last stretch from the airport to your room inside the Old Town walls.</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="zagreb-to-ljubljana-and-lake-bled/index.html">
+      <div class="journal-photo"><img src="../images/bled-island.webp" loading="lazy" alt="The island church on Lake Bled"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>Zagreb to Ljubljana and Bled</h2>
+      <p>Can you see Ljubljana and Lake Bled in a day from Zagreb?</p>
+    </a>
+    <a class="journal-card" data-topic="routes-title" href="how-to-get-from-zadar-to-split/index.html">
+      <div class="journal-photo"><img src="../images/trogir-aerial.webp" loading="lazy" alt="The island town of Trogir seen from above"></div>
+      <span class="story-topic">Route guides</span>
+      <h2>From Zadar to Split</h2>
+      <p>Take the bus or drive south with a stop in Šibenik or Trogir.</p>
+    </a>
+    <a class="journal-card" data-topic="airports-title" href="zagreb-airport-to-city-centre/index.html">
+      <div class="journal-photo"><img src="../images/zagreb-st-marks-church.webp" loading="lazy" alt="The tiled roof of St Mark’s Church in Zagreb"></div>
+      <span class="story-topic">Airport guides</span>
+      <h2>Zagreb Airport</h2>
+      <p>Compare the airport shuttle and city bus, or head straight to the coast.</p>
+    </a>
+    <a class="journal-card" data-topic="cities-title" href="getting-around-from-split/index.html">
+      <div class="journal-photo"><img src="../images/split-riva.webp" loading="lazy" alt="Split’s waterfront promenade"></div>
+      <span class="story-topic">Getting around</span>
+      <h2>Travelling from Split</h2>
+      <p>Find your pick-up point and compare routes to Dubrovnik, Zagreb and Zadar.</p>
+    </a>
+    <a class="journal-card" data-topic="airports-title" href="zadar-airport-to-zadar-city-centre/index.html">
+      <div class="journal-photo"><img src="../images/coast-drive.webp" loading="lazy" alt="A car on the coastal road beside the Adriatic"></div>
+      <span class="story-topic">Airport guides</span>
+      <h2>Zadar Airport</h2>
+      <p>Find your way into Zadar or travel directly to Šibenik or Split.</p>
+    </a>
   </div>
 </main>
 <footer>

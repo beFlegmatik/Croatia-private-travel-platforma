@@ -11,7 +11,7 @@ const journeys = [
   { id: 'ston', kind: 'transfers', stop: 'ston', from: 'Split', to: 'Dubrovnik', via: 'Ston', minutes: 300, distance: 240, fares: [440, 480, 500, 540], images: ['coast-drive', 'ston-walls-aerial', 'oysters'],
     copy: 'Break the coastal drive with a walk beneath the walls of Ston. Ask us to leave time for oysters and a glass of local wine by the bay.',
     path: 'croatia-private-transfers/split-to-dubrovnik-via-ston/' },
-  { id: 'krka', kind: 'days', title: 'Krka National Park', from: 'Split', length: '6 hours', minutes: 360, pickup: '08:00', fares: [370, 400, 430, 460], images: ['krka-waterfalls', 'skradin-krka', 'sibenik-cathedral'],
+  { id: 'krka', kind: 'days', distance: 190, title: 'Krka National Park', from: 'Split', length: '6 hours', minutes: 360, pickup: '08:00', fares: [370, 400, 430, 460], images: ['krka-waterfalls', 'skradin-krka', 'sibenik-cathedral'],
     copy: 'Set out from Split for the cascades at Skradinski Buk and follow the wooden paths through the park at your own pace.',
     path: 'croatia-private-day-trips/from-split/krka-national-park/',
     extras: [
@@ -19,7 +19,7 @@ const journeys = [
       {id:'sibenik',name:'Stop in Šibenik',price:120,minutes:120,points:['Krka','Šibenik']},
       {id:'hour',name:'One extra hour in the park',price:60,minutes:60}
     ] },
-  { id: 'plitvice-day', kind: 'days', title: 'Plitvice Lakes', from: 'Split', length: '9 hours', minutes: 540, pickup: '08:00',
+  { id: 'plitvice-day', kind: 'days', distance: 520, title: 'Plitvice Lakes', from: 'Split', length: '9 hours', minutes: 540, pickup: '08:00',
     fares: [570, 600, 630, 660], images: ['plitvice-lakes', 'plitvice-boardwalk', 'adriatic-coast-road'],
     copy: 'Follow your private guide along the boardwalks to the Great Waterfall and the turquoise waters of Lake Kozjak.',
     path: 'croatia-private-day-trips/from-split/plitvice-lakes/',
@@ -36,7 +36,7 @@ const journeys = [
   { id: 'plitvice', kind: 'transfers', stop: 'plitvice', from: 'Split', to: 'Zagreb', via: 'Plitvice Lakes', minutes: 480, distance: 420, fares: [660, 700, 730, 770], images: ['plitvice-boardwalk', 'coast-drive', 'adriatic-coast-road'],
     copy: 'Turn your travel day into a visit to Plitvice. Your driver waits with your luggage while you walk between the lakes.',
     path: 'croatia-private-transfers/split-to-zagreb-via-plitvice-lakes/' },
-  { id: 'mostar', kind: 'days', title: 'Mostar & Kravice Waterfalls', from: 'Split', length: 'Full day', fares: [550, 580, 610, 640], images: ['mostar-bridge-day', 'coast-drive'],
+  { id: 'mostar', kind: 'days', distance: 360, title: 'Mostar & Kravice Waterfalls', from: 'Split', minutes: 540, fares: [550, 580, 610, 640], images: ['mostar-bridge-day', 'coast-drive'],
     copy: 'Cross into Bosnia and Herzegovina to wander the old bazaar beside Mostar’s bridge and visit the falls at Kravice before returning to Split.',
     path: 'croatia-private-day-trips/from-split/mostar-and-kravice-waterfalls/' },
   { id: 'lagoon', kind: 'boats', title: 'Trogir, Blue Lagoon & Šolta', from: 'Split', length: '5 hours', price: 900, images: ['trogir-aerial', 'island-wake'],
@@ -45,9 +45,27 @@ const journeys = [
   { id: 'wine', kind: 'tours', title: 'Istria to Dubrovnik', from: 'Rovinj', to: 'Dubrovnik', length: '8 days', images: ['rovinj', 'wine-vineyard', 'oysters'],
     copy: 'Taste your way south from Istria. Leave room for truffles, olive oil, island cheese, local wines and oysters in Ston.',
     path: 'tours/croatia-food-and-wine-8-day-private-tour/' },
-  { id: 'klis', kind: 'days', title: 'Klis Fortress, Salona & Split', from: 'Split', length: '5½ hours', fares: [570, 600, 620, 650], images: ['klis-fortress', 'split-peristyle', 'split-riva'],
+  { id: 'klis', kind: 'days', distance: 45, title: 'Klis Fortress, Salona & Split', from: 'Split', minutes: 330, fares: [570, 600, 620, 650], images: ['klis-fortress', 'split-peristyle', 'split-riva'],
     copy: 'Look down on Split from Klis Fortress, visit the remains of Roman Salona and finish in the heart of Diocletian’s Palace.',
     path: 'croatia-private-day-trips/from-split/klis-fortress-salona-and-split/' },
+  // Sample day trips for the local catalogue. Their previews and bookings stay on this site.
+  { id: 'trogir-day', kind: 'days', distance: 185, title: 'Trogir & Šibenik', from: 'Split', minutes: 420, pickup: '09:00',
+    fares: [320, 350, 380, 410], images: ['trogir-aerial', 'trogir-kamerlengo', 'sibenik-cathedral'],
+    copy: 'Start on the waterfront in Trogir, then follow the coast to Šibenik for lunch and a walk to the Cathedral of St James.',
+    extras: [{id:'guide', name:'Private guide in Trogir', price:120, unit:'group'}] },
+  { id: 'ston-day', kind: 'days', distance: 360, title: 'Ston & the Pelješac Peninsula', from: 'Split', minutes: 480, pickup: '08:30',
+    fares: [450, 490, 520, 550], images: ['ston-walls-aerial', 'oysters', 'wine-vineyard'],
+    copy: 'Walk the walls of Ston and visit the vineyards of Pelješac. Leave time for fresh oysters on the shore of Mali Ston Bay.',
+    extras: [{id:'oysters',name:'Oyster tasting in Mali Ston',price:60,unit:'person'},
+      {id:'wine',name:'Wine tasting on Pelješac',price:50,unit:'person'}] },
+  { id: 'zadar-day', kind: 'days', distance: 320, title: 'Zadar & Skradin', from: 'Split', minutes: 480, pickup: '09:00',
+    fares: [420, 460, 490, 530], images: ['zadar-forum', 'zadar-st-donatus', 'skradin-krka'],
+    copy: 'Listen to the Sea Organ in Zadar and explore the Roman Forum. On the way back, pause for a riverside walk in Skradin.',
+    extras: [{id:'guide',name:'Private guide in Zadar',price:120,unit:'group'}] },
+  { id: 'dubrovnik-day', kind: 'days', distance: 460, title: 'Dubrovnik Old Town', from: 'Split', minutes: 720, pickup: '07:00',
+    fares: [580, 620, 650, 690], images: ['dubrovnik-harbour', 'dubrovnik-old-town', 'dubrovnik-dusk'],
+    copy: 'Cross the Pelješac Bridge on the way to Dubrovnik. Walk the city walls and explore the Old Port before the drive back to Split.',
+    extras: [{id:'guide',name:'Private guide in Dubrovnik',price:150,unit:'group'}] },
   { id: 'elaphiti', kind: 'boats', title: 'The Elaphiti Islands', from: 'Dubrovnik', length: '8 hours', price: 1000, images: ['dubrovnik', 'island-wake', 'dubrovnik-harbour'],
     copy: 'Leave Dubrovnik by private boat and spend the day between Koločep, Lopud and Šipan, stopping for swims and a long island lunch.',
     path: 'croatia-private-boat-tours/from-dubrovnik/elaphiti-islands-full-day/' },
@@ -98,9 +116,47 @@ function transferTitle({from,to},via) {
   return from + ' to ' + to + (via ? ' via ' + via : ' direct transfer');
 }
 
-function journeyHref(trip) {
-  return trip.page ? sitePath + trip.page + directoryIndex : 'https://croatia-tour-packages.com/' + trip.path;
+function transferSlug({from,to,stop}) {
+  const name = from + ' to ' + to + (stop ? ' via ' + stop : '');
+  return normalizePlace(name).replace(/[^a-z0-9]+/g,'-');
 }
+
+function transferHref(route) {
+  return sitePath + 'private-transfers/route/' + directoryIndex + '?route=' + transferSlug(route);
+}
+
+function journeyHref(trip) {
+  if (trip.kind === 'transfers') return transferHref(trip);
+  if (trip.page) return sitePath + trip.page + directoryIndex;
+  return collectionHref(trip.kind) + '#trip-' + trip.id;
+}
+
+// Representative stops, in travel order. Return excursions share one home pin.
+const journeyStops = {
+  timeless:['Plitvice Lakes','Šibenik','Split','Ston','Dubrovnik','Krka','Zadar'],
+  pearls:['Korčula','Hvar','Split','Krka'], alps:['Krka','Hvar','Split','Plitvice Lakes','Ljubljana','Bled'],
+  highlights:['Plitvice Lakes','Trogir','Split','Ston'], countries:['Kravice','Mostar','Blagaj','Dubrovnik','Kotor'],
+  parks:['Plitvice Lakes','Zadar','Kornati','Zadar','Paklenica','Krka'], wine:['Pag','Zadar','Skradin','Split','Ston'],
+  grand:['Ljubljana','Bled','Rovinj','Pula','Plitvice Lakes','Split','Ston'], best:['Ston','Split','Plitvice Lakes'],
+  mostar:['Mostar','Kravice'], klis:['Klis','Salona'], krka:['Krka'], 'plitvice-day':['Plitvice Lakes'], blagaj:['Mostar','Blagaj'],
+  'trogir-day':['Trogir','Šibenik'], 'ston-day':['Ston'], 'zadar-day':['Zadar','Skradin'], 'dubrovnik-day':['Dubrovnik'],
+  hvar:['Hvar','Pakleni Islands'], lagoon:['Trogir','Blue Lagoon','Šolta'],
+  cave:['Biševo','Vis','Hvar'], elaphiti:['Koločep','Lopud','Šipan'], zadar:['Krka']
+};
+
+function journeyPoints(trip,via = []) {
+  const stops = via.length ? via : journeyStops[trip.id] || [trip.via];
+  return [trip.from,...stops,trip.to || trip.from].filter(Boolean);
+}
+
+function journeyNote(trip) {
+  if (trip.id === 'krka') return 'Spend up to four hours at Skradinski Buk. Walk past the old watermills and stop at the viewing points beside the falls.';
+  if (trip.id === 'plitvice-day') return 'Explore the park for around three hours with a licensed local guide. Your route depends on the season and which trails are open.';
+  if (trip.kind === 'boats') return 'Your skipper will adapt the stops to the weather and sea conditions.';
+  if (trip.kind === 'days') return 'We’ll agree on a meeting point in Split and bring you back the same day.';
+  return 'We’ll send a day-by-day plan showing the price and what it covers before you decide.';
+}
+
 function tripPrice(trip) {
   const price = trip.fares?.[0] ?? trip.price;
   if (!price) return 'Price on request';

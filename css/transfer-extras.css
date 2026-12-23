@@ -1,0 +1,45 @@
+/* Pick-up fares are shared by the route detail and the first booking step. */
+.pickup-fares {display:flex;flex-wrap:wrap;gap:8px;container-type:inline-size}
+.pickup-fare {
+  --accent:#11614e;display:flex;flex-direction:column;flex:1 1 46%;min-width:0;gap:5px;
+  padding:10px 12px;border:1px solid var(--line);border-radius:11px;text-align:left;
+  background:#e9f5ee;color:var(--accent);line-height:1.25;font-variant-numeric:tabular-nums;
+}
+.pickup-fare[data-pickup=""] {--accent:var(--bay);background:var(--white);color:var(--ink)}
+.pickup-fare:hover,.pickup-fare[aria-pressed=true] {border-color:var(--accent)}
+.pickup-fare[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent)}
+.pickup-label,.pickup-price {display:flex;align-items:center;gap:7px}
+.pickup-label {font-size:14px;font-weight:550;letter-spacing:-.015em}
+.pickup-label::before {
+  content:"";width:15px;height:15px;flex:none;border-radius:50%;
+  background:var(--white);border:1px solid var(--accent);
+}
+.pickup-fare[aria-pressed=true] .pickup-label::before {border-width:5px}
+.pickup-price {justify-content:space-between;flex-wrap:wrap;gap:2px 6px}
+.pickup-price strong {font-size:18px;font-weight:600;letter-spacing:-.025em}
+.pickup-price small {font-size:12px;font-weight:550}
+.pickup-fare[data-pickup=""] small {color:var(--muted);font-weight:450}
+@container (min-width:520px) {
+  .pickup-fare {flex:1 1 240px;flex-direction:row;align-items:center;justify-content:space-between;padding:14px}
+  .pickup-label {font-size:16px}
+  .pickup-price {flex-direction:row-reverse;gap:8px}
+  .pickup-price small {font-size:13px}
+}
+@container (max-width:305px) {
+  .pickup-fare {padding:9px}
+  .pickup-label {font-size:13px}
+  .pickup-price strong {font-size:16px}
+}
+.add-ons {min-width:0;padding:0 22px 6px;border:0;margin-top:10px}
+.add-ons legend {padding:0 0 4px}
+.add-ons>p {font-size:14px;color:var(--muted);margin-bottom:8px}
+#tour-extras:not(:empty) .add-ons {margin-top:30px;padding:0}
+.extra-row {display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:70px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.extra-row b {font-weight:550}
+.extra-row small,#payment small {font-size:14px;display:block;color:var(--muted);margin-top:3px}
+.adjust,.extra-switch {display:flex;align-items:center;font-size:15px;flex:none}
+.adjust output {text-align:center;min-width:36px;font-weight:550}
+.adjust .round {width:36px;height:36px;font-size:16px;background:var(--white);border:1px solid var(--line-strong);color:var(--ink)}
+.adjust .round:disabled {opacity:.35}
+.extra-switch {justify-content:center;gap:6px;font-size:14px;border:1px solid var(--line-strong);width:100px;border-radius:99px;min-height:36px;font-weight:550}
+.extra-switch[aria-pressed=true],.extra-switch:hover,.adjust .round:enabled:hover {color:white;background:var(--bay);border-color:var(--bay)}

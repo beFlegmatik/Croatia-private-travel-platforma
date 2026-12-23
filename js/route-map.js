@@ -1,6 +1,38 @@
-// Local, non-interactive overviews. Only known stops are plotted.
-function createRouteMap(trip) {
-  const map = $('.map-preview');
+// Match published stops to the local road network. Prefer the actual leg whenever
+// one exists. For other pairs, join the quickest available set of reference legs.
+const roadNetwork = new Map();
+for (const [from,to,seconds,points] of roadLines) {
+  for (const [a,b,line] of [[from,to,points],[to,from,points.slice().reverse()]]) {
+    if (!roadNetwork.has(a)) roadNetwork.set(a,new Map());
+    roadNetwork.get(a).set(b,{seconds,line});
+  }
+}
+
+function roadPath(from,to) {
+  const direct = roadNetwork.get(from)?.get(to);
+  if (direct) return direct.line;
+  if (!roadNetwork.has(from) || !roadNetwork.has(to)) return null;
+  const best = new Map([[from,{seconds:0,legs:[]}]]);
+  const pending = new Set([from]);
+  while (pending.size) {
+    let current;
+    for (const name of pending) {
+      if (!current || best.get(name).seconds < best.get(current).seconds) current = name;
+    }
+    const route = best.get(current);
+    if (current === to) return route.legs.flat();
+    pending.delete(current);
+    for (const [name,leg] of roadNetwork.get(current)) {
+      const seconds = route.seconds + leg.seconds;
+      if (best.has(name) && best.get(name).seconds <= seconds) continue;
+      best.set(name,{seconds,legs:[...route.legs,leg.line]});
+      pending.add(name);
+    }
+  }
+  return null;
+}
+
+function createRouteMap(trip,map = $('.map-preview')) {
   const city = map.dataset.city;
   const places = {
     ...Object.fromEntries(transferLocations.map(place => [place.name,place.point])),
@@ -13,38 +45,10 @@ function createRouteMap(trip) {
     'Koločep':[18.01,42.67], 'Pakleni Islands':[16.38,43.16], 'Vis':[16.19,43.06],
     'Paklenica':[15.47,44.30], 'Kornati':[15.30,43.81], 'Pag':[15.06,44.44]
   };
-  // Simplified bends keep the main road connections on the mainland at preview scale.
-  const coast = [[16.68,43.45],[16.90,43.40],[17.10,43.23],[17.46,43.06],[17.54,42.96]];
-  const toDubrovnik = [...coast,places.Ston,[17.89,42.80]];
-  const toKastela = [[16.49,43.52],[16.41,43.565],[16.36,43.568],[16.32,43.56]];
-  const throughLika = [[16.33,43.64],[15.94,43.78],[15.59,44.06],[15.53,44.35],[15.32,44.70],[15.25,45.10]];
-  const toZagreb = [...throughLika,[15.58,45.53]];
-  const toLjubljana = [...toZagreb,[15.82,45.77],[15.16,45.83]];
-  const toRijeka = [...throughLika,[15.27,45.40],[14.79,45.39],[14.44,45.34]];
-  const toTrieste = [...toRijeka,[14.27,45.50],[13.93,45.62]];
-  const toKotorBay = [...toDubrovnik,places.Dubrovnik,[18.27,42.56],[18.54,42.46]];
-  const roads = {
-    'Split–Ston':coast, 'Split–Dubrovnik':toDubrovnik,
-    'Split Airport–Dubrovnik':[[16.38,43.57],[16.52,43.56],...toDubrovnik],
-    'Split Ferry Port–Dubrovnik':toDubrovnik, 'Split–Gruž Port':toDubrovnik,
-    'Split–Dubrovnik Airport':[...toDubrovnik,places.Dubrovnik,[18.20,42.62]],
-    'Split–Zagreb':toZagreb, 'Split–Zagreb Airport':toZagreb,
-    'Split–Ljubljana':toLjubljana, 'Split–Ljubljana Airport':[...toLjubljana,places.Ljubljana],
-    'Split–Rovinj':[...toRijeka,[14.17,45.32],[13.90,45.22]],
-    'Split–Trieste':toTrieste, 'Split–Trieste Airport':[...toTrieste,[13.75,45.72]],
-    'Split–Venice':[...toTrieste,[13.52,45.84],[12.92,45.82],[12.26,45.49]],
-    'Split–Kotor':[...toKotorBay,[18.67,42.49],[18.69,42.43]],
-    'Split–Tivat':[...toKotorBay,[18.67,42.49]],
-    'Split–Split Airport':toKastela, 'Split–Trogir':[...toKastela,places['Split Airport']],
-    'Split Airport–Makarska':[[16.38,43.57],[16.52,43.56],[16.68,43.45],[16.90,43.40]],
-    'Split Airport–Međugorje':[[16.38,43.57],[16.52,43.56],[16.95,43.50],[17.45,43.15]],
-    'Dubrovnik–Dubrovnik Airport':[[18.16,42.63],[18.20,42.62],[18.24,42.58]],
-    'Split–Mostar':[[16.65,43.44],[16.95,43.50],[17.37,43.46],[17.47,43.38]],
-    'Split–Zadar':[[16.39,43.57],[15.96,43.55],[15.91,43.73],[15.57,43.88]],
-    'Split–Krka':[[16.49,43.56],[16.32,43.64],[16.12,43.66]],
-    'Split–Plitvice Lakes':[[16.30,43.64],[15.92,43.81],[15.60,44.04],[15.63,44.20],[15.82,44.26],[15.89,44.43],[15.74,44.58]],
-    'Plitvice Lakes–Zagreb':[[15.55,45.15],[15.62,45.36],[15.54,45.52]]
-  };
+  for (const [from,to,,points] of roadLines) {
+    places[from] = points[0];
+    places[to] = points.at(-1);
+  }
   const names = new Map(Object.keys(places).map(name => [normalizePlace(name),name]));
   names.set('krka national park','Krka');
   function locate(text) {
@@ -58,29 +62,74 @@ function createRouteMap(trip) {
     }
     return null;
   }
-  // Representative stops, in travel order. Return excursions share one home pin.
-  const stops = {
-    timeless:['Plitvice Lakes','Šibenik','Split','Ston','Dubrovnik','Krka','Zadar'],
-    pearls:['Korčula','Hvar','Split','Krka'], alps:['Krka','Hvar','Split','Plitvice Lakes','Ljubljana','Bled'],
-    highlights:['Plitvice Lakes','Split','Ston'], countries:['Kravice','Mostar','Blagaj','Dubrovnik','Kotor'],
-    parks:['Plitvice Lakes','Zadar','Kornati','Zadar','Paklenica','Krka'], wine:['Pag','Zadar','Skradin','Split','Ston'],
-    grand:['Ljubljana','Bled','Rovinj','Pula','Plitvice Lakes','Split','Ston'], best:['Ston','Split','Plitvice Lakes'],
-    mostar:['Mostar','Kravice'], klis:['Klis','Salona'], krka:['Krka'], 'plitvice-day':['Plitvice Lakes'], blagaj:['Mostar','Blagaj'],
-    hvar:['Pakleni Islands','Hvar'], lagoon:['Trogir','Blue Lagoon','Šolta'],
-    cave:['Biševo','Vis','Hvar'], elaphiti:['Koločep','Lopud','Šipan'], zadar:['Krka']
-  };
+  map.removeAttribute('role');
+  map.innerHTML = `
+    <svg aria-hidden="true" class="map-filter" width="0" height="0"><defs>
+      <filter id="route-colors" color-interpolation-filters="sRGB">
+        <feColorMatrix values="1.386 0 0 0 -.0326  1.386 0 0 0 -.0326  1.386 0 0 0 -.0326  0 0 0 1 0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".83 .967 .85 .78 .70"/>
+          <feFuncG type="table" tableValues=".895 .96 .85 .79 .73"/>
+          <feFuncB type="table" tableValues=".90 .935 .82 .76 .71"/>
+        </feComponentTransfer>
+      </filter>
+    </defs></svg>
+    <div class="map-surface" role="img"></div>
+    <div class="map-tools">
+      <button type="button" aria-label="Zoom in">${icon('plus')}</button>
+      <button type="button" aria-label="Zoom out" disabled>${icon('minus')}</button>
+      <button type="button" aria-label="Show entire route" disabled>${icon('expand')}</button>
+    </div>
+    <span class="map-key"><span class="map-status"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">OSRM</a></span>`;
+  const surface = map.querySelector('.map-surface');
+  const [plus,minus,fit] = map.querySelectorAll('.map-tools button');
   const base = new Image();
   base.alt = '';
-  let route = [], paths = [], ends = [];
-
+  let route = [], paths = [], complete = [], ends = [], lines = [];
+  let zoom = 1, panX = 0, panY = 0, drag, frameId;
+  const clamp = (amount,size) => Math.max(-size,Math.min(size,amount));
+  function setZoom(level) {
+    const next = Math.max(1,Math.min(4,level));
+    panX = next === 1 ? 0 : panX * next/zoom;
+    panY = next === 1 ? 0 : panY * next/zoom;
+    zoom = next;
+    plus.disabled = zoom >= 4;
+    minus.disabled = fit.disabled = zoom === 1;
+    surface.tabIndex = zoom > 1 ? 0 : -1;
+    surface.classList.toggle('zoomed',zoom > 1);
+    draw();
+  }
+  plus.onclick = () => setZoom(zoom * Math.SQRT2);
+  minus.onclick = () => setZoom(zoom < 1.42 ? 1 : zoom / Math.SQRT2);
+  fit.onclick = () => setZoom(1);
+  surface.addEventListener('pointerdown',event => {
+    if (zoom === 1 || event.button || !event.isPrimary) return;
+    surface.setPointerCapture(event.pointerId);
+    drag = [event.clientX - panX,event.clientY - panY];
+  });
+  surface.addEventListener('pointermove',event => {
+    if (!drag || !surface.hasPointerCapture(event.pointerId)) return;
+    panX = event.clientX - drag[0];
+    panY = event.clientY - drag[1];
+    if (!frameId) frameId = requestAnimationFrame(() => { frameId = 0; draw(); });
+  });
+  surface.addEventListener('lostpointercapture',() => { drag = null; });
+  surface.addEventListener('keydown',event => {
+    if (zoom === 1 || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    panX += event.key === 'ArrowLeft' ? 45 : event.key === 'ArrowRight' ? -45 : 0;
+    panY += event.key === 'ArrowUp' ? 45 : event.key === 'ArrowDown' ? -45 : 0;
+    draw();
+  });
+  const visibility = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    map.classList.add('in-view');
+    visibility.disconnect();
+  });
+  visibility.observe(map);
   function draw() {
     const w = map.clientWidth, h = map.clientHeight;
     if (!w || !h || !base.naturalWidth) return;
-    const lines = paths.map(stops => stops.flatMap((name,i) => {
-      const prev = stops[i-1];
-      const bends = roads[prev+'–'+name] || roads[name+'–'+prev]?.slice().reverse() || [];
-      return [...bends,places[name]];
-    }));
     const points = lines.flat();
     const regional = !city && new Set(route).size < 2;
     const frame = regional ? [places.Ljubljana,places.Dubrovnik,...points] : points;
@@ -88,15 +137,19 @@ function createRouteMap(trip) {
     const project = ([lon,lat]) => [(lon-3)*72,(50-lat)*100];
     const [xs,ys] = [0,1].map(i => frame.map(point => project(point)[i]));
     const dx = Math.max(...xs)-Math.min(...xs), dy = Math.max(...ys)-Math.min(...ys);
-    const scale = city ? Math.min(w/280,h/210) :
-      Math.min((w-112)/Math.max(dx,1), (h-58)/Math.max(dy,1), w/64);
-    const left = (w-dx*scale)/2-Math.min(...xs)*scale;
-    const top = (h-dy*scale)/2-Math.min(...ys)*scale;
+    const scale = zoom * (city ? Math.min(w/280,h/210) :
+      Math.min(Math.max(40,w-146)/Math.max(dx,1), Math.max(50,h-84)/Math.max(dy,1), w/30));
+    panX = clamp(panX,(zoom-1)*w/2);
+    panY = clamp(panY,(zoom-1)*h/2);
+    const left = panX + (w-34-dx*scale)/2-Math.min(...xs)*scale;
+    const top = panY + (h-10-dy*scale)/2-Math.min(...ys)*scale;
     const xy = point => {
       const [x,y] = project(point);
       return [left+x*scale,top+y*scale];
     };
-
+    const paper = document.createElement('div');
+    paper.className = 'map-paper';
+    surface.replaceChildren(paper);
     // At close range WebKit magnifies strokes when drawing an SVG into canvas.
     // Let the SVG render at its final size there. Cache the denser regional views.
     if (scale > 1.4) {
@@ -104,7 +157,7 @@ function createRouteMap(trip) {
       base.style.height = 1200*scale+'px';
       base.style.left = left+'px';
       base.style.top = top+'px';
-      map.replaceChildren(base);
+      paper.append(base);
     } else {
       const canvas = document.createElement('canvas');
       const ratio = window.devicePixelRatio;
@@ -113,17 +166,17 @@ function createRouteMap(trip) {
       const context = canvas.getContext('2d');
       context.scale(ratio,ratio);
       context.drawImage(base,left,top,1872*scale,1200*scale);
-      map.replaceChildren(canvas);
+      paper.append(canvas);
     }
     const projected = lines.map(line => line.map(xy));
     if (!regional) {
-      const strokes = projected.map(path => path.length < 2 ? '' : `<polyline points="${path.join(' ')}"/>`);
-      map.insertAdjacentHTML('beforeend',`<svg aria-hidden="true">${strokes.join('')}</svg>`);
+      const strokes = projected.map((path,i) => path.length < 2 || !complete[i] ? '' :
+        `<polyline pathLength="1" points="${path.map(([x,y]) => x.toFixed(1)+','+y.toFixed(1)).join(' ')}"/>`).join('');
+      surface.insertAdjacentHTML('beforeend',`<svg class="map-route" aria-hidden="true">
+        <g class="route-case">${strokes}</g><g class="route-ink">${strokes}</g></svg>`);
     }
-
-    // Give the endpoints first choice of space. Keep labels clear of other stops and the line.
     const contextCities = city ? ['Dubrovnik','Zadar','Hvar','Šibenik','Makarska'] :
-      regional ? ['Split','Zagreb','Dubrovnik','Zadar'] : [];
+      ['Split','Dubrovnik','Zadar','Mostar','Zagreb','Hvar','Korčula','Ston','Šibenik','Rijeka','Kotor','Makarska','Trogir','Pula','Ljubljana'];
     const pins = [];
     for (const name of new Set([...ends,...route,...contextCities])) {
       const [x,y] = xy(places[name]);
@@ -134,10 +187,11 @@ function createRouteMap(trip) {
       pin.style.left = x+'px';
       pin.style.top = y+'px';
       pin.textContent = name;
-      map.append(pin);
+      surface.append(pin);
       pins.push({pin,x,y});
     }
     const reserved = pins.map(({x,y}) => [x-7,x+7,y-7,y+7]);
+    reserved.push([w-58,w,9,130],[0,Math.min(w,220),h-24,h]);
     // Sample each segment so that a label cannot cover a crossing between two pins.
     for (const path of projected) for (let i=1; i<path.length; i++) {
       const [x,y] = path[i-1];
@@ -153,7 +207,7 @@ function createRouteMap(trip) {
       item.height = item.pin.offsetHeight;
     }
     for (const {pin,x,y,width,height} of pins) {
-      const gap = city && pin.classList.contains('endpoint') ? 19 : 12;
+      const gap = city && pin.classList.contains('endpoint') ? 19 : 14;
       const sides = [gap,-gap-width];
       if (x<w/2) sides.reverse();
       const options = [[sides[0],0],[sides[1],0],[-width/2,-gap-height/2],[-width/2,gap+height/2],
@@ -175,20 +229,37 @@ function createRouteMap(trip) {
     }
   }
 
-  function update(from = '',to = '',via = [],back,journey = trip) {
-    const next = city ? [city] : journey ? [journey.from,...(via.length ? via : stops[journey.id] || [journey.via]),journey.to || journey.from] : [locate(from),...via.map(locate),locate(to)];
-    const journeys = [next];
-    if (back) journeys.push([locate(back.start),...back.points.map(locate),locate(back.end)]);
-    const visible = journeys.map(line => line.filter(name => Object.hasOwn(places,name)));
-    if (paths.length && JSON.stringify(paths) === JSON.stringify(visible)) return;
-    paths = visible;
+  function update(from = '',to = '',via = [],back,journey = trip,additional = []) {
+    const waypoints = (start,end,via,trip) => {
+      const stopsOnRoute = trip ? journeyPoints(trip,via) : [start,...via,end];
+      return stopsOnRoute.filter(Boolean).map(locate).filter((name,i,all) => !name || name !== all[i-1]);
+    };
+    const journeys = [city ? [city] : waypoints(from,to,via,journey)];
+    if (back) journeys.push(waypoints(back.start,back.end,back.points));
+    for (const leg of additional) journeys.push(waypoints(leg.from,leg.to,leg.points,leg.trip));
+    const key = JSON.stringify(journeys);
+    if (key === map.dataset.itinerary) return;
+    map.dataset.itinerary = key;
+    paths = journeys.map(path => path.filter(name => Object.hasOwn(places,name)));
+    complete = paths.map((path,i) => path.length === journeys[i].length);
     route = paths.flat();
     ends = paths.flatMap(path => path.length ? [path[0],path.at(-1)] : []);
+    lines = paths.map((path,i) => {
+      // A missing custom stop must not silently turn into a direct drive.
+      if (!complete[i]) return path.map(name => places[name]);
+      const boat = (i ? additional[i-1]?.trip : journey)?.kind === 'boats';
+      return path.flatMap((name,j) => {
+        if (!j || boat) return [places[name]];
+        return roadPath(path[j-1],name) || [places[name]];
+      });
+    });
+    const unknown = journeys.some(path => path.includes(null));
     const caption = city ? city + ', Croatia, on the Dalmatian coast' :
-      paths.some(path => path.length > 1) ? 'Approximate route from ' + paths.filter(path => path.length).map(path => path.join(' to ')).join('. Return from ') :
-      'Regional overview' + (route.length ? ' showing ' + route[0] : '');
-    map.setAttribute('aria-label',caption);
-    draw();
+      !unknown && paths.some(path => path.length > 1) ? 'Approximate route from ' + paths.filter(path => path.length).map(path => path.join(' to ')).join('. ') :
+      'Regional overview';
+    surface.setAttribute('aria-label',caption);
+    map.querySelector('.map-status').textContent = unknown ? 'Route unavailable' : city ? '' : 'Approximate route';
+    setZoom(1);
   }
   base.onload = draw;
   base.src = sitePath + 'images/adriatic-map.svg';

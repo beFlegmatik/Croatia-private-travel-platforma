@@ -72,19 +72,72 @@ body:has(#transfer-dialog.closing) #veil {opacity:0;transition-duration:.22s}
 #place-options li:is(:hover,[aria-selected=true]) {background:var(--stone)}
 #place-options li:is(:hover,[aria-selected=true]) svg:last-child {opacity:1;transform:none}
 
+#guest-panel {font:400 15px/1.35 var(--font-body);letter-spacing:-.01em}
+#guest-button[aria-expanded=true]::before {background:var(--stone)}
+#guest-panel :focus-visible {outline-color:var(--bay);outline-offset:1px}
+.party-row {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.party-row+.party-row,#bag-options {margin-top:12px}
+.party-row label {display:block;font-size:16px;font-weight:600;letter-spacing:-.015em}
+.party-row small {display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.party-step {
+  flex:none;display:flex;align-items:center;height:44px;border-radius:30px;
+  border:1px solid var(--line-strong);font-variant-numeric:tabular-nums;
+}
+.party-step input {
+  text-align:center;appearance:textfield;width:34px;background:transparent;
+  font-size:17px;font-weight:600;color:var(--ink);border-radius:4px;
+}
+.party-step input::-webkit-inner-spin-button,.party-step input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+.party-step button {
+  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+  font-size:18px;color:var(--bay);transition:background .2s;
+}
+.party-step button:disabled {opacity:.33}
+.party-step button:enabled:is(:hover,:focus-visible) {background:var(--stone);color:var(--ink)}
+#luggage-note {font-size:14px;line-height:1.45;margin:16px 0 20px;color:var(--muted);text-wrap:pretty}
+.bag-allowance {padding:12px 16px 16px;background:var(--stone);border-radius:12px}
+.bag-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;font-size:13px}
+.bag-heading strong {font-weight:550;color:var(--muted)}
+#edit-bags {min-height:32px;text-decoration:underline;text-underline-offset:3px;color:var(--bay);font-weight:500}
+#bag-totals>div {display:flex;gap:9px;align-items:center}
+#bag-totals>div+div {margin-top:10px}
+#bag-totals small {margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap}
+#bag-totals svg {font-size:18px;color:var(--bay)}
+@media(max-width:480px) {
+  .party-step input {width:30px}
+  .party-step button {width:40px}
+  .party-row label {font-size:15px}
+  .party-row small,#luggage-note {font-size:13px}
+  .bag-allowance {padding:9px 12px 14px}
+  #bag-totals>div {gap:6px;font-size:14px}
+  #bag-totals small {font-size:13px}
+}
+@media(max-width:365px) {
+  #bag-totals small {font-size:12px}
+  #bag-totals>div {font-size:13px}
+  #bag-totals svg {font-size:15px}
+  .party-row {gap:8px}
+}
+@media(max-height:630px) {
+  .party-row+.party-row,#bag-options {margin-top:7px}
+  #luggage-note {margin:9px 0;font-size:13px}
+  .bag-allowance {padding-block:4px 10px}
+  #bag-totals>div+div {margin-top:5px}
+}
 .counter {display:flex;align-items:center;justify-content:space-between;padding:8px 0}
 .counter input {
   text-align:center;appearance:textfield;width:100px;height:52px;font-weight:500;
   font-size:32px;letter-spacing:-.025em;font-variant-numeric:tabular-nums;background:none;border-radius:10px;
 }
 .counter input::-webkit-inner-spin-button,.counter input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
-.counter label {flex:1;font-size:var(--ui-size);font-weight:550;letter-spacing:-.012em}
-.counter label~input {width:50px;margin-inline:6px;font-size:22px}
-.counter+.counter {margin-top:4px}
-#luggage-note {font-size:var(--small-size);color:var(--muted)}
 .counter-done {width:100%;margin-top:24px}
 .time-parts {display:flex;align-items:center;gap:4px;font-size:32px;font-weight:500}
 .time-parts input {width:52px}
+.time-day {margin-bottom:14px;color:var(--bay);text-decoration:underline;text-underline-offset:4px}
+#time-error {margin-bottom:12px;font-size:14px;font-weight:550}
+#time-slots {display:flex;flex-wrap:wrap;gap:8px}
+#time-slots button {min-height:44px;padding:8px 18px;margin-bottom:12px;border:1px solid #9dbbb0;background:#edf5ef;border-radius:24px;color:#155f50;font-weight:550}
+#time-slots button:is(:hover,:focus-visible) {background:#155f50;color:white}
 #transfer-dialog .calendar {
   width:100%;font-variant-numeric:tabular-nums;--day-size:46px;
   overflow:auto;max-height:calc(var(--view-height) - 166px);overscroll-behavior:contain;
@@ -106,8 +159,6 @@ body:has(#transfer-dialog.closing) #veil {opacity:0;transition-duration:.22s}
 }
 @media(max-width:370px) {
   #transfer-dialog {--pad:16px}
-  .counter label {font-size:var(--small-size)}
-  .counter label~input {width:40px;font-size:19px}
   #picker-title {font-size:25px}
   .picker-heading {gap:2px}
   .place-input {gap:8px;padding-left:10px}

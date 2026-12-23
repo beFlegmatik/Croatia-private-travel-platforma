@@ -93,7 +93,33 @@ function transferActions(service,option,quote,editing) {
   </div>`;
 }
 
-function offerView(service, option, index, editing = false) {
+// Keep both base fares visible when a timed offer is selected or typed manually.
+function firstPickupView(service,quote) {
+  if (!quote.pickups.length) return '';
+  const fares = [...quote.pickups,{start:'',percent:0}];
+  const name = escapeText(optionTitle(service,quote.option));
+  const buttons = fares.map(({start,percent}) => {
+    const active = start ? service.time === start : !quote.percent;
+    return `<button type="button" class="pickup-fare" aria-pressed="${active}"
+      data-route="${quote.option.id}" data-pickup="${start}" ${start ? '' : 'aria-haspopup="dialog" aria-controls="transfer-dialog"'}>
+      <span class="pickup-label">${start || 'Other times'}</span>
+      <span class="pickup-price"><strong>${money(discountedFare(quote.fare,percent))}</strong>
+        <small>${start ? percent + '% off' : 'Regular fare'}</small></span>
+    </button>`;
+  }).join('');
+  return `<div class="pickup-fares" role="group" aria-label="Pick-up fares for ${name}">${buttons}</div>`;
+}
+
+function choosePickup(button,field) {
+  const time = button.dataset.pickup;
+  if (time || button.getAttribute('aria-pressed') !== 'true') {
+    field.value = time;
+    field.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  if (!time) $('#time-field').click();
+}
+
+function offerView(service, option, index, editing = false, previous) {
   const chosen = service.route === option.id;
   const quote = serviceQuote(service,index,option);
   const title = optionTitle(service,option);
@@ -101,14 +127,13 @@ function offerView(service, option, index, editing = false) {
   const singleTrip = service.kind !== 'transfers';
   const label = singleTrip ? 'div' : 'label';
   let deal = '';
-  if (quote.offer) {
-    const {start,until,percent} = quote.offer;
-    const window = until === '23:59' ? 'from ' + start : start + '–' + until;
-    const dealPrice = money(discountedFare(quote.fare,percent));
-    deal = `<button class="deal" type="button" data-pickup="${start}" data-route="${option.id}">${icon('clock')}<span>Save ${percent}% ${window} · ${dealPrice}</span><b>Use ${start} ${icon('arrow')}</b></button>`;
-  } else if (quote.saving && quote.rate === 'Pick-up offer') {
+  if (quote.saving && quote.rate === 'Pick-up offer') {
     const status = chosen ? 'pick-up offer applied' : 'off this route';
     deal = `<div class="deal">${icon(chosen ? 'check' : 'clock')}<span>${quote.percent}% ${status} for ${service.time}</span><b>−${money(quote.saving)}</b></div>`;
+  }
+  for (const {start,percent} of pickupChoices(service,quote,previous)) {
+    const dealPrice = money(discountedFare(quote.fare,percent));
+    deal += `<button class="deal" type="button" data-pickup="${start}" data-route="${option.id}">${icon('clock')}<span>Save ${percent}% at ${start} · ${dealPrice}</span><b>Use ${start} ${icon('arrow')}</b></button>`;
   }
   const details = custom ? '' : `<button type="button" class="read-more" data-description="${option.id}" aria-haspopup="dialog">
     ${optionCopy(service,option)} <span>View details ${icon('up-right')}</span></button>`;
@@ -131,36 +156,46 @@ function offerView(service, option, index, editing = false) {
   </article>`;
 }
 
-function returnChoices(service,i,index) {
+function returnRows(service,i,index,previous) {
   const choices = serviceOptions(service);
   const routes = choices.filter(o => o.id !== 'custom' || choices.length === 1);
-  const rows = routes.map(option => {
-    const quote = serviceQuote(service,index,option);
-    const attributes = `data-suggestion="${i}" data-return-route="${option.id}"`;
+  return routes.map(option => {
+    const fares = returnFares(service,index,option,previous);
     const name = escapeText(optionTitle(service,option));
-    const slot = quote.offer;
-    const times = slot && (slot.until === '23:59' ? 'from ' + slot.start : slot.start + '–' + slot.until);
-    const timedOffer = slot ? `<button type="button" class="deal" ${attributes} data-return-time="${slot.start}">
-      ${icon('clock')}<span>${slot.percent}% off ${times} · ${money(discountedFare(quote.fare,slot.percent))}</span>
-      <b>Use ${slot.start} ${icon('arrow')}</b></button>` : '';
+    const buttons = fares.map(({time,quote}) => `<button type="button" class="return-fare"
+      data-suggestion="${i}" data-return-route="${option.id}" ${time ? `data-return-time="${time}"` : ''}>
+      <span class="sr-only">${name}, </span>
+      <span class="return-time">${time ? `<strong>${time}</strong> Fixed pick-up` : 'Flexible pick-up'}</span>
+      ${fareLabel(quote)}${icon('next')}
+    </button>`).join('');
     return `<div class="return-choice">
-      <button type="button" ${attributes} class="return-route">
+      <div class="return-route">
         <img src="images/${optionPhoto(service,option)}.webp" alt="">
-        <span class="return-name">${name}${serviceFacts(quote)}</span>
-        ${fareLabel(quote)}${icon('next')}
-      </button>
-      ${timedOffer}
+        <span class="return-name">${name}${serviceFacts(fares[0].quote)}</span>
+      </div>
+      <div class="return-prices">${buttons}</div>
     </div>`;
   }).join('');
+}
+
+function returnChoices(service,i,index,previous) {
+  const minDate = previous && nextServiceDate(previous,true) || todayISO();
   return `<section class="return-choices" aria-labelledby="return-title">
-    <h2 id="return-title">Return transfer</h2>
-    <p>${service.date ? 'Suggested date · ' + formatDate(service.date) + '. ' : ''}You can change the date and pick-up time.</p>
-    ${rows}
+    <div class="return-heading">
+      <h2 id="return-title">Return transfer</h2>
+      <div class="return-date">Return date
+        <input type="hidden" name="returnDate" data-return-index="${i}" min="${minDate}" value="${service.date}">
+        <button type="button" class="pick-field" data-pick="date" data-heading="Return date" aria-haspopup="dialog">
+          ${icon('calendar')}<span>${formatDate(service.date)}</span>${icon('chevron')}
+        </button>
+      </div>
+    </div>
+    <div id="return-options" aria-live="polite">${returnRows(service,i,index,previous)}</div>
   </section>`;
 }
 
-function suggestionView(service,i,index) {
-  if (service.suggestion === 'return') return returnChoices(service,i,index);
+function suggestionView(service,i,index,previous) {
+  if (service.suggestion === 'return') return returnChoices(service,i,index,previous);
   const option = serviceOptions(service).find(o => o.id === service.route);
   const quote = serviceQuote(service,index,option);
   const type = service.suggestion;
@@ -182,28 +217,42 @@ function itemTitle(service, quote) {
   return optionTitle(service,quote.option);
 }
 function itemSummary(service,quote) {
-  const party = service.guests + (service.guests === 1 ? ' guest' : ' guests');
-  const bags = service.kind === 'transfers' && service.luggage + (service.luggage === 1 ? ' bag' : ' bags');
+  const party = partySummary(service.guests,service.children);
+  if (service.ideas) return party;
+  const bags = service.kind === 'transfers' && service.luggage + (service.luggage === 1 ? ' bag set' : ' bag sets');
   const vehicle = quote.large ? 'Group arrangements' : fleet[quote.vehicle]?.name || 'Private boat';
   return [vehicle,party,bags].filter(Boolean).join(' · ');
 }
 function itemTiming(service,quote) {
   return [service.date ? formatDate(service.date) : service.kind === 'tailored' ? 'Flexible dates' : 'Select date',
-    service.time, quote.minutes ? driveTime(quote.minutes) : service.trip?.length].filter(Boolean).join(' · ');
+    service.ideas?.duration,service.time, quote.minutes ? driveTime(quote.minutes) : service.trip?.length].filter(Boolean).join(' · ');
 }
-function itemView(service, quote, index, active, editable, removable) {
+function plannedRoute(service) {
+  const places = [service.from,...service.ideas.places,service.to].filter(Boolean);
+  return places.filter((place,i) => !i || normalizePlace(place) !== normalizePlace(places[i-1])).join(' → ');
+}
+function ideaSummary(service) {
+  const route = plannedRoute(service);
+  const interests = service.ideas.interests.map(interest => `<span>${escapeText(interest)}</span>`);
+  return (route ? `<p class="idea-path" translate="no">${escapeText(route)}</p>` : '') +
+    (interests.length ? `<p>${interests.join(' · ')}</p>` : '');
+}
+function itemView(service, quote, index, active, editable, multiple) {
   const name = itemTitle(service,quote);
+  const breakdown = quote.percent || quote.extras.length;
+  const description = itemSummary(service,quote);
   const row = (key,value,cls = '') => `<div class="price-row ${cls}"><span>${escapeText(key)}</span><b>${value}</b></div>`;
   return `<section class="line-item${active ? ' current' : ''}">
     <h3>${escapeText(name)}</h3>
     <p>${itemTiming(service,quote)}</p>
-    ${row(itemSummary(service,quote),money(quote.fare))}
+    ${service.ideas ? ideaSummary(service) : ''}
+    ${multiple || breakdown ? row(description,money(quote.fare)) : `<p>${escapeText(description)}</p>`}
     ${quote.percent ? row(quote.rate + ' · ' + quote.percent + '%',quote.saving ? '−' + money(quote.saving) : 'On quote','discount') : ''}
     ${quote.extras.map(extra => row(extraTitle(extra) + (extra.unit === 'person' || extra.unit === 'hour' ? ' × ' + extra.quantity : ''),extraCostLabel(extra))).join('')}
     ${service.stay ? `<p>${escapeText(service.stay)}</p>` : ''}
     ${editable ? `<div class="item-actions"><button type="button" data-edit="${index}" aria-label="Edit ${escapeText(name)}">Edit</button>
-       ${removable ? `<button type="button" data-remove="${index}" aria-label="Remove ${escapeText(name)}">Remove</button>` : ''}
-       <b>${money(quote.total)}</b></div>` : ''}
+       ${multiple ? `<button type="button" data-remove="${index}" aria-label="Remove ${escapeText(name)}">Remove</button>` : ''}
+       ${multiple && breakdown ? `<b>${money(quote.total)}</b>` : ''}</div>` : ''}
   </section>`;
 }
 
@@ -241,6 +290,50 @@ function inclusionsFor(service) {
   return {list:items.map(([name,text]) => `<li>${icon(name)}${text}</li>`).join(''),separate};
 }
 
+// Use the same meeting instructions in the route guide and the booking preview.
+function transferStages(service,quote) {
+  const {from,to} = service;
+  const start = placeName(from), end = placeName(to);
+  const pickUp = {
+    Split:'Meet your driver at your hotel or the ferry port. Inside the palace walls, we’ll agree on a spot just outside the pedestrian lanes.',
+    Dubrovnik:'Meet your driver at your hotel or at the nearest accessible gate to the Old Town.',
+    Zadar:'For a ferry arrival, share your terminal and sailing time. In the old town, we’ll agree on a nearby street your driver can reach.',
+    Rovinj:'For a stay in the pedestrian centre, we’ll arrange a meeting point on the edge of the old town.',
+    Zagreb:'Share your hotel address. If the street is pedestrian only, we’ll agree on a nearby meeting point.'
+  };
+  const dropOff = {
+    Split:'For stays inside Diocletian’s Palace, we’ll agree on the closest accessible street. Catching a ferry? Send us the island and sailing time.',
+    Dubrovnik:'For a hotel inside the city walls, we’ll confirm the nearest gate so you can walk the last stretch.',
+    Zadar:'Finish at your accommodation, the edge of the old town or Gaženica ferry terminal.',
+    Rovinj:'For a stay in the old town, we’ll find the closest drop-off outside the pedestrian streets.',
+    Zagreb:'We’ll take you to your address or the nearest accessible street in the pedestrian centre.',
+    Venice:'For the islands, continue by water from Piazzale Roma. In Mestre, your driver can take you to your hotel.',
+    Trogir:'For the old town, cross the bridge on foot from the drop-off by the north gate.',
+    'Plitvice Lakes':'Choose the park entrance or your accommodation nearby. Include the entrance shown on your ticket.'
+  };
+  const visits = {
+    Mostar:'Walk through the old bazaar to the Old Bridge over the Neretva.',
+    Blagaj:'Visit the spring of the Buna beside the cliffside monastery.',
+    Trsteno:'Take a walk through the arboretum above the sea.',
+    Klis:'Climb the fortress ramparts for a view over Split.',
+    Postojna:'Explore the underground galleries of Postojna Cave.',
+    Predjama:'Visit the castle built into the mouth of a cave.',
+    'Šibenik':'Spend 90 minutes in the old town around the Cathedral of St James.',
+    Trogir:'Spend 90 minutes exploring the waterfront and the old town.'
+  };
+  const airport = start.endsWith(' Airport');
+  const pickup = airport ? 'Share your flight number when you book. After baggage claim, meet your driver in the arrivals hall.' :
+    Object.hasOwn(pickUp,start) ? pickUp[start] : 'Your driver will meet you at the agreed address and help load your luggage.';
+  const arrival = isDeparture(service) ? 'Your driver takes you to departures. Share your flight time so we can plan the pick-up.' :
+    Object.hasOwn(dropOff,end) ? dropOff[end] : 'We’ll agree on a convenient drop-off point close to your destination.';
+  const stop = quote.option?.stop;
+  return [
+    [from || 'Pick-up',pickup],
+    ...quote.points.map(name => [name,stop?.points.length > 1 ? visits[name] : stop?.description]),
+    [to || 'Drop-off',arrival]
+  ];
+}
+
 function descriptionView(service,option,quote) {
   const isTransfer = service.kind === 'transfers';
   const heading = optionTitle(service,option);
@@ -249,35 +342,41 @@ function descriptionView(service,option,quote) {
   const text = option.copy || optionCopy(service,option);
   let timeline;
   if (isTransfer) {
-    const pick = service.from === 'Dubrovnik' ? 'Meet your driver at your hotel or at the nearest accessible gate to the Old Town.' :
-      'Your driver will meet you at the agreed address and help load your luggage.';
-    const drop = service.to === 'Split' ? 'Continue to your hotel, the ferry port or the closest vehicle access to Diocletian’s Palace.' :
-      'We’ll agree on a convenient drop-off point close to your destination.';
-    const middle = option.id === 'ston' ?
-      ['Ston','Take 90 minutes to explore the stone lanes and salt pans. Add a tasting in Mali Ston or at a Pelješac winery for a longer stop.'] :
-      option.stop ? [option.stop.name,option.stop.description] :
-      service.from === 'Dubrovnik' && service.to === 'Split' ? ['Pelješac Bridge','Enjoy the coastal views along the peninsula before joining the motorway near Ploče.'] :
-      ['On the road','Your vehicle is reserved for your group. Let the driver know if you’d like a short comfort break.'];
-    timeline = [[service.from || 'Pick-up',pick],middle,[service.to || 'Drop-off',drop]];
-  } else if (option.id === 'krka' || option.id === 'plitvice-day') {
-    timeline = [['Split','Meet your driver at your accommodation at the agreed time.'],
-      [option.title,option.id === 'krka' ? 'Spend up to four hours at Skradinski Buk. Walk past the old watermills and stop at the viewing points beside the falls.' :
-      'Explore the park for around three hours with a licensed local guide. Your route depends on the season and which trails are open.'],
-      ['Back to Split','Your driver will meet you at the park and bring you back to your accommodation.']];
+    timeline = transferStages(service,quote);
+    if (!option.stop && service.from === 'Dubrovnik' && service.to === 'Split') {
+      timeline.splice(1,0,['Pelješac Bridge','Enjoy the coastal views along the peninsula before joining the motorway near Ploče.']);
+    }
   } else {
-    timeline = [[option.from,'We’ll confirm the meeting point and the full itinerary with you before departure.']];
+    timeline = journeyPoints(option,quote.points).map(name => [name,'']);
+    const park = option.id === 'krka' || option.id === 'plitvice-day';
+    if (park) {
+      timeline[0][1] = 'Meet your driver at your accommodation at the agreed time.';
+      timeline[1] = [option.title,journeyNote(option)];
+      timeline[timeline.length-1] = ['Back to Split','Your driver will bring you back to your accommodation.'];
+    } else timeline[0][1] = journeyNote(option);
   }
   return `<img class="description-photo" src="images/${optionPhoto(service,option)}.webp" alt="">
     <div class="description-content">
       <h2 id="description-title">${escapeText(heading)}</h2>
       <div class="detail-fare">${serviceFacts(quote)}${fareLabel(quote)}</div>
       <p>${text}</p>
-      <ol>${timeline.map(([stop,description]) => `<li><b>${escapeText(stop)}</b>${description}</li>`).join('')}</ol>
+      <ol>${timeline.map(([stop,description]) => `<li><b>${escapeText(stop)}</b>${description || ''}</li>`).join('')}</ol>
       <h3>What’s included</h3><ul class="inclusions grid">${inclusions.list}</ul>
       <p>${inclusions.separate}</p>
       ${items.length ? `<h3>Optional extras</h3>${items.map(item => `<div class="price-row"><span>${extraTitle(item)}</span><b>${extraUnit(item)}</b></div>`).join('')}` : ''}
       <button type="button" class="btn dark" data-select="${option.id}">${service.route === option.id ? 'Back to my journey' : 'Choose this route'} ${icon('arrow')}</button>
     </div>`;
+}
+
+function guestContactLines(fields) {
+  const name = [fields.guestName.value,fields.surname?.value].map(part => part?.trim()).filter(Boolean).join(' ');
+  const phone = fields.phoneCountry ? guestPhone(fields) : fields.phone.value.trim();
+  const lines = [name,fields.email.value.trim(),phone,fields.addresses.value.trim(),fields.notes.value.trim()];
+  if (fields.invoice?.checked) {
+    lines.push('Business invoice requested',fields.companyName.value.trim(),
+      fields.taxId.value.trim() && 'Tax ID: ' + fields.taxId.value.trim(),fields.billingAddress.value.trim());
+  }
+  return lines.filter(Boolean);
 }
 
 function requestMessage(cart,fields) {
@@ -286,6 +385,13 @@ function requestMessage(cart,fields) {
   cart.forEach((service,i) => {
     const quote = quotes[i];
     lines.push('',(i + 1) + '. ' + itemTitle(service,quote),itemTiming(service,quote),itemSummary(service,quote));
+    if (service.ideas) {
+      const route = plannedRoute(service);
+      if (route) lines.push('Places: ' + route);
+      if (service.ideas.interests.length) lines.push('Interests: ' + service.ideas.interests.join(', '));
+      if (service.stay) lines.push('Accommodation: ' + service.stay);
+      return;
+    }
     if (service.kind !== 'transfers') lines.push([service.from,service.to !== service.from && service.to].filter(Boolean).join(' → '));
     if (service.kind === 'transfers') lines.push(luggageSummary(service.luggage));
     if (service.stay) lines.push('Accommodation: ' + service.stay);
@@ -295,6 +401,6 @@ function requestMessage(cart,fields) {
     lines.push('Subtotal: ' + money(quote.total));
   });
   lines.push('','Estimated total: ' + money(transferTotal(quotes)),'Preferred payment: ' + fields.method.value,
-    '',fields.guestName.value.trim(),fields.email.value,fields.phone.value,fields.addresses.value.trim(),fields.notes.value.trim());
+    '',...guestContactLines(fields));
   return lines.join('\n').trim();
 }
