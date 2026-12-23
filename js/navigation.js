@@ -5,7 +5,7 @@ const $$ = selector => Array.from(document.querySelectorAll(selector));
 // so a reader can still navigate between documents without JavaScript.
 const currentCollection = document.body.dataset.collection;
 const departureCity = document.body.dataset.origin;
-const sitePath = document.body.dataset.journey || departureCity || document.body.hasAttribute('data-post') || document.body.hasAttribute('data-route') ? '../../' : currentCollection ? '../' : '';
+const sitePath = document.currentScript.getAttribute('src').split('js/navigation.js')[0];
 // Folder URLs on the web, explicit documents when browsing the site from disk.
 const directoryIndex = location.protocol === 'file:' ? 'index.html' : '';
 const journalHref = sitePath + 'blog/' + directoryIndex;
@@ -15,12 +15,12 @@ if (allStories) allStories.href = journalHref;
 const experiencePages = [
   ['tours','private-multi-day-tours','Multi-day tours'],
   ['boats','private-boat-tours','Boat tours'],
-  ['days','day-trips-from-split','Day trips'],
+  ['days','private-day-trips','Day trips'],
   ['transfers','private-transfers','Private transfers']
 ].map(([kind,folder,label]) => ({kind,label,href:sitePath + folder + '/' + directoryIndex}));
 const cityPhotos = {
   Dubrovnik:'dubrovnik-old-town',Split:'split-riva',Zagreb:'zagreb-art-pavilion',
-  Zadar:'zadar-forum',Rovinj:'rovinj'
+  Zadar:'zadar-forum',Rovinj:'rovinj','Šibenik':'sibenik-cathedral'
 };
 const cityNames = Object.keys(cityPhotos);
 function destinationHref(name) {
@@ -40,7 +40,7 @@ function mainLink([label,href,kind],compact = false) {
     class="${contact ? 'contact-link' : 'nav-link'}">${compact ? label : `<span class="nav-roll"><span>${label}</span></span>`}</a>`;
 }
 const isBookingPage = document.body.classList.contains('booking');
-// Keep the original three picks linked to the published day trip previews.
+// Keep the three Split shortcuts and link the main menu to all departures.
 const featuredDays = ['krka','mostar','klis']
   .map(id => journeys.find(trip => trip.kind === 'days' && trip.id === id))
   .filter(Boolean);
@@ -85,7 +85,7 @@ $('.header-inner').insertAdjacentHTML('beforeend', `
             <a href="#reviews">Guest reviews</a>
             <a href="#faq">FAQs</a>
           </div>
-          <a class="day-cover" href="${collectionHref('days')}">
+          <a class="day-cover" href="${sitePath}private-day-trips/from-split/${directoryIndex}">
             <img src="${sitePath}images/krka-waterfalls.webp" class="cover" alt="" loading="lazy">
             <span>Day trips from Split</span>
           </a>

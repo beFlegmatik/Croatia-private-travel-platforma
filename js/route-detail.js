@@ -1,19 +1,23 @@
 function showRoute() {
-  const slug = travelParams.get('route');
+  const slug = document.body.dataset.route || travelParams.get('route');
   const catalogue = cityNames.flatMap(publishedRoutes);
-  const route = catalogue.find(item => item.slug === slug);
+  const route = catalogue.find(item => item.slug === slug || transferFolder(item) === slug);
   if (!route) {
     document.title = 'Choose a private transfer | Croatia Private Travel';
     $('#main').innerHTML = `<section class="missing-ride"><h1>We can’t find this transfer</h1>
       <a class="btn" href="${collectionHref('transfers')}">Browse private transfers</a></section>`;
     return;
   }
-  document.title = route.name + ' | Private transfers | Croatia Private Travel';
-  $('meta[name="description"]').content = route.copy;
-  const canonical = document.createElement('link');
-  canonical.rel = 'canonical';
-  canonical.href = new URL(transferHref(route),'https://croatia-private-travel.com/private-transfers/route/').href;
-  document.head.append(canonical);
+  if (!document.body.dataset.route) {
+    // Keep saved query links, including the booking options and language.
+    const url = new URL(transferHref(route),location.href);
+    url.search = location.search;
+    url.searchParams.delete('route');
+    url.hash = location.hash;
+    location.replace(url.href);
+    return;
+  }
+  route.story = JSON.parse($('#route-content').textContent);
   const stop = transferStops[route.stop];
   $('#main').innerHTML = `
     <section class="drive-hero" aria-labelledby="route-name">
@@ -21,7 +25,7 @@ function showRoute() {
       <div class="wrap drive-copy">
         <a class="drive-back" href="${destinationHref(route.city)}" data-travel>${icon('left')}Transfers from ${route.city}</a>
         <h1 id="route-name">${route.name}</h1>
-        <p id="route-intro">${route.copy}</p>
+        <p id="route-intro">${escapeText(route.copy)}</p>
         <div class="ride-facts">${routeFacts(route)}<button type="button" class="view-photos" data-photo="0" aria-haspopup="dialog">${icon('expand')}View photos</button></div>
       </div>
     </section>
@@ -177,7 +181,7 @@ function setupGallery() {
     name = route.name;
     photos = routeGallery(route);
     $('.photo-heading span').textContent = name;
-    $('.drive-hero .cover').src = sitePath + 'images/' + photos[0] + '.webp';
+    $('.drive-hero .cover').src = sitePath + 'images/' + route.image + '.webp';
     $('.ride-gallery img').src = sitePath + 'images/' + photos[1] + '.webp';
     $('.ride-gallery small').textContent = '(' + photos.length + ')';
   };
@@ -185,13 +189,12 @@ function setupGallery() {
 
 function routeQuestions(route) {
   const stop = transferStops[route?.stop];
-  const questions = route ? [
+  const questions = route?.story ? [...route.story.questions] : route ? [
     [`How long is the transfer from ${route.from} to ${route.to}?`,
       `Allow about ${driveTime(route.minutes)}${stop ? ' including the stop at ' + stop.name : ''}. Traffic, road conditions and any extra stops can change your arrival time.`],
     ['Where will my driver meet me?',route.from.endsWith(' Airport') ?
       'Share your flight number and arrival time when you book. We’ll confirm your meeting point in the arrivals hall.' :
       transferDestinations[route.city].pickup],
-    ...route.questions,
     ['Is the price per person or per vehicle?',
       `The starting fare of ${transferPrice(route.fares[0])} covers the entire standard car. Your vehicle, luggage and any extras you choose determine the total. Meals, tastings and entry tickets are separate unless listed in your quote.`],
   ] : [];
@@ -204,25 +207,33 @@ function routeQuestions(route) {
     ['When is my booking confirmed?',
       'After you send your request, our team checks the meeting points, fare and availability. We’ll confirm the details and payment arrangements with you.']
   );
-  return questions.map(([question,answer]) => `<details name="ride-faq"><summary>${question}</summary><div><p>${answer}</p></div></details>`).join('');
+  return questions.map(([question,answer]) =>
+    `<details name="ride-faq"><summary>${escapeText(question)}</summary><div><p>${escapeText(answer)}</p></div></details>`).join('');
 }
 
-function drawRouteStages(service,quote) {
+function drawRouteStages(service,quote,page) {
   const {time} = service;
   const {minutes,option} = quote;
   const arrival = time && minutes ? minuteOfDay(time) + minutes : null;
   const eta = arrival == null ? '' : [Math.floor(arrival / 60) % 24,arrival % 60]
     .map(n => String(n).padStart(2,'0')).join(':') + (arrival >= 1440 ? ' +1' : '');
-  const stages = transferStages(service,quote);
-  $('.route-stages').replaceChildren(...stages.map(([name,note],i) => {
+  // The published schedule is an example. Once a pickup or extra changes
+  // the timing, only the requested start and estimated arrival are fixed.
+  const changedStops = quote.extras.some(extra => extra.points);
+  const schedule = !changedStops && page?.story?.journey;
+  const stages = schedule ? schedule.map(step => [step.title,step.text,step.time]) : transferStages(service,quote);
+  const showTimes = !time && minutes === page?.minutes;
+  $('.route-stages').replaceChildren(...stages.map(([name,note,sample],i) => {
     const last = i === stages.length - 1;
-    const hour = i === 0 ? time : last ? eta : '';
+    const example = /^\d\d:\d\d$/.test(sample);
+    const hour = showTimes && example ? sample : i === 0 ? time : last ? eta : '';
     const row = document.createElement('li');
     const title = document.createElement('strong');
     const text = document.createElement('span');
     const description = document.createElement('p');
     title.textContent = name || 'Choose a location';
-    text.textContent = i === 0 ? 'Pick-up' : last ? 'Drop-off' : 'Sightseeing stop';
+    const label = i === 0 ? 'Pick-up' : last ? 'Drop-off' : 'On the way';
+    text.textContent = sample && !example && showTimes ? sample : label;
     description.textContent = note || '';
     row.append(text,title,description);
     if (hour) {
@@ -331,7 +342,7 @@ function setupRideBooking(route,catalogue) {
     distance.hidden = !option?.distance;
     if (quote.minutes) duration.innerHTML = icon('clock') + driveTime(quote.minutes);
     if (option?.distance) distance.innerHTML = icon('route') + option.distance + ' km';
-    drawRouteStages(service,quote);
+    drawRouteStages(service,quote,page);
     updateMap(service.from,service.to,quote.points);
     service.quantities = Object.fromEntries(quote.extras.map(e => [e.id,e.quantity]));
     extras.innerHTML = original && option ? extrasView(service,option) : '';
@@ -380,8 +391,8 @@ function setupRideBooking(route,catalogue) {
     const button = event.target.closest('[data-extra]');
     if (!button) return;
     const {extra,change} = button.dataset;
-    if (extra === 'cave' || extra === 'castle') delete service.quantities[extra === 'cave' ? 'castle' : 'cave'];
-    service.quantities[extra] = (service.quantities[extra] || 0) + Number(change);
+    const quantity = (service.quantities[extra] || 0) + Number(change);
+    changeTourExtra(transferStops[route.stop],service.quantities,extra,quantity);
     update();
     const available = Array.from(extras.querySelectorAll('button:enabled')).filter(el => el.dataset.extra === extra);
     (available.find(el => el.dataset.change === change) || available[0])?.focus({preventScroll:true});

@@ -240,8 +240,8 @@ detail?.addEventListener('keydown', event => {
 function showOtherCollections(kindToOmit) {
   const collections = {
     tours:     {image:'dubrovnik-dusk',  caption:'7 to 12 days with your own driver'},
-    boats:     {image:'adriatic',        caption:'Island trips from Split and Dubrovnik'},
-    days:      {image:'krka-waterfalls', caption:'From Split to Krka, Klis or Mostar'},
+    boats:     {image:'adriatic',        caption:'Island trips from Split, Dubrovnik and Hvar'},
+    days:      {image:'krka-waterfalls', caption:'Private day trips from six Croatian cities'},
     transfers: {image:'coast-drive',     caption:'Door to door, with time for a stop'}
   };
   $('.collection-links').innerHTML = experiencePages

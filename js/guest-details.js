@@ -57,6 +57,33 @@ function setupGuestDetails(fields) {
   toggleBilling();
 }
 
+// Keep each address on its service, so an edit or removal cannot move a
+// previous answer to another journey. These fields never go into URLs.
+function showMeetingFields(services) {
+  const optional = $('#meeting');
+  for (const label of $$('#details [data-meeting]')) label.remove();
+  optional.hidden = services.every(service => meetingPrompt(service));
+  optional.querySelector('textarea').disabled = optional.hidden;
+  services.forEach((service,i) => {
+    const prompt = meetingPrompt(service);
+    if (!prompt) return;
+    const label = document.createElement('label');
+    label.className = 'wide';
+    label.dataset.meeting = '';
+    label.textContent = (i + 1) + '. ' + routeTitle(service) + ' · ' + prompt;
+    const field = document.createElement('textarea');
+    field.name = 'meeting-' + i;
+    field.required = true;
+    field.rows = 2;
+    field.maxLength = 650;
+    field.placeholder = prompt;
+    field.value = service.meeting || '';
+    field.addEventListener('input',() => { service.meeting = field.value; });
+    label.append(field);
+    optional.before(label);
+  });
+}
+
 function guestPhone(fields) {
   const value = fields.phone.value.trim().replace(/^00/,'+');
   if (!value) return '';

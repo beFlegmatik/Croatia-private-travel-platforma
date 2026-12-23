@@ -15,7 +15,7 @@ const {
 } = vm.runInNewContext(source + `
   ({partyTotals,partySummary,addTransferChoices,bookingConfig,journeys,makeService,serviceOptions,serviceQuote,suggestedServices,returnFares,
     isDeparture,itineraryError,transferTotal,requestMessage,itemView,offerView,descriptionView,suggestionView,firstPickupView})
-`,{document:{getElementById:() => null,querySelectorAll:() => []},matchMedia:() => ({})});
+`,{URLSearchParams,location:{search:'?demo=1'},document:{getElementById:() => null,querySelectorAll:() => []},matchMedia:() => ({})});
 
 function direct(overrides = {}) {
   return {...makeService({from:'Dubrovnik',to:'Split',date:'2027-06-15',time:'13:00'}),...overrides};
@@ -73,7 +73,7 @@ test('Split to Dubrovnik ends suggestions with fixed and flexible fares for each
   assert.equal(back.suggestion,'return');
   assert.equal(back.date,'2027-06-15');
   const html = suggestionView(back,0,1);
-  for (const [id,label,price,fixed] of [['direct','direct transfer',361,285],['ston','via Ston',418,330],['mostar','via Mostar &amp; Blagaj',513,405]]) {
+  for (const [id,label,price,fixed] of [['direct','direct transfer',361,285],['ston','via Ston',418,330],['mostar','via Mostar',513,405]]) {
     assert.ok(html.includes('data-return-route="' + id + '" data-return-time="13:00"'));
     assert.ok(html.includes('Dubrovnik to Split ' + label));
     assert.ok(html.includes('€' + price));

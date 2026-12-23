@@ -53,22 +53,25 @@ function extraUnit(extra) {
 function extrasView(service, option) {
   const extras = option.stop?.extras || option.extras || [];
   if (!extras.length) return '';
-  const countable = extras.some(item => item.unit === 'person');
-  return `<fieldset class="add-ons"><legend>Optional extras</legend>
+  const countable = extras.some(item => item.unit === 'person' && !item.always);
+  const required = option.requireOneOf || extras.some(extra => extra.always || extra.mandatoryWith);
+  return `<fieldset class="add-ons"><legend>${required ? 'Tickets and extras' : 'Optional extras'}</legend>
+    ${option.requireOneOf ? '<p>' + option.requireOneOf.message + '</p>' : ''}
     ${countable ? '<p>Choose how many guests will join each experience.</p>' : ''}
     ${extras.map(extra => {
       const count = service.quantities[extra.id] || 0;
       const limit = extraLimit(extra,service.guests);
-      const note = [extraUnit(extra), extra.minutes > 0 && !['hour','lunch'].includes(extra.id) && '+' + driveTime(extra.minutes),extra.note].filter(Boolean).join(' · ');
-      const label = extraTitle(extra);
+      const restriction = extraRestriction(extra,extras,service.quantities);
+      const note = [extraUnit(extra),restriction, extra.minutes > 0 && !['hour','lunch'].includes(extra.id) && '+' + driveTime(extra.minutes),extra.note].filter(Boolean).join(' · ');
+      const label = escapeText(extraTitle(extra));
       const unit = extra.unit === 'hour' ? 'hour' : 'guest';
       const controls = extra.unit === 'person' || extra.max ?
         `<span class="adjust">
-          <button type="button" class="round" data-extra="${extra.id}" data-change="-1" aria-label="Remove one ${unit} from ${label}" ${count ? '' : 'disabled'}>${icon('minus')}</button>
+          <button type="button" class="round" data-extra="${extra.id}" data-change="-1" aria-label="Remove one ${unit} from ${label}" ${count && !restriction ? '' : 'disabled'}>${icon('minus')}</button>
           <output aria-label="${label}">${count}</output>
-          <button type="button" class="round" data-extra="${extra.id}" data-change="1" aria-label="Add one ${unit} to ${label}" ${count >= limit ? 'disabled' : ''}>${icon('plus')}</button>
+          <button type="button" class="round" data-extra="${extra.id}" data-change="1" aria-label="Add one ${unit} to ${label}" ${restriction || count >= limit ? 'disabled' : ''}>${icon('plus')}</button>
         </span>` :
-        `<button type="button" class="extra-switch" data-extra="${extra.id}" data-change="${count ? -1 : 1}" aria-pressed="${!!count}" aria-label="${label}">${icon(count ? 'check' : 'plus')}${count ? 'Added' : 'Add'}</button>`;
+        `<button type="button" class="extra-switch" ${restriction ? 'disabled' : ''} data-extra="${extra.id}" data-change="${count ? -1 : 1}" aria-pressed="${!!count}" aria-label="${label}">${icon(count ? 'check' : 'plus')}${count ? 'Added' : 'Add'}</button>`;
       return `<div class="extra-row"><span><b>${label}</b><small>${note}</small></span>${controls}</div>`;
     }).join('')}
   </fieldset>`;
@@ -262,27 +265,23 @@ function inclusionsFor(service) {
   const driver = [['car','Private vehicle'],['users','English-speaking driver']];
   const onboard = [['water','Bottled water'],['wifi','Onboard Wi-Fi']];
   let items, separate;
-  if (boat) {
-    items = [['boat','Private boat and skipper'],['check','Fuel'],['water','Drinks on board'],['sun','Snorkelling equipment']];
-    if (trip.id === 'hvar' || trip.id === 'cave') items.push(['wifi','Onboard Wi-Fi'],['check','Towels and snacks']);
-    separate = 'Lunch and personal expenses are separate.' + (trip.id === 'cave' ? ' Buy Blue Cave tickets on Biševo.' : '');
+  if (boat || overnight) {
+    items = trip.included.map(text => {
+      const graphic = /ticket|entrance/i.test(text) ? 'ticket' : /accommodation/i.test(text) ? 'bed' :
+        /airport/i.test(text) ? 'plane' : /guide|skipper/i.test(text) ? 'users' :
+        /water|drink/i.test(text) ? 'water' : /wi-fi/i.test(text) ? 'wifi' : boat ? 'boat' : 'car';
+      return [graphic,text];
+    });
+    separate = 'Not included · ' + trip.excluded.join(' · ');
   } else if (tailored) {
     items = [['car','Private transfers'],['users','Local guides'],['bed','Hotels'],['boat','Island trips'],['ticket','Entrance tickets'],['route','Sightseeing stops']];
     separate = 'We’ll send a day-by-day plan showing the price and what it covers before you decide.';
-  } else if (overnight) {
-    items = [...driver,['bed','Hotel stays'],['pin','Local guided visits'],['ticket','Agreed entrance tickets'],['route','Driver expenses']];
-    if (trip.id === 'best') {
-      items[1] = ['users','Private driver'];
-      items[5] = ['route','Airport transfers'];
-    }
-    separate = 'Flights, personal expenses and optional activities are separate. Your itinerary will list the visits and tickets included.';
   } else if (trip?.kind === 'days') {
     items = [...driver,['pin','Hotel pick-up and return'],['route','Driver expenses'],...onboard];
-    if (trip.id === 'klis') items.push(['ticket','Entry to the listed sites'],['users','Licensed local guide']);
-    if (trip.id === 'mostar') items.push(['users','Guided walk in Mostar']);
-    if (trip.id === 'plitvice-day') items.push(['users','Licensed local guide']);
-    separate = trip.id === 'klis' ? 'Meals and personal expenses are separate.' :
-      'Allow for entry tickets, meals and personal expenses.';
+    for (const text of trip.included || []) items.push([/guide/i.test(text) ? 'users' : 'ticket',text]);
+    separate = trip.extras.some(extra => extra.always)
+      ? 'Required tickets and activities are added for each guest. See your itinerary for details.'
+      : 'See your itinerary for entry tickets, meals and other costs.';
   } else {
     items = [...driver,['pin','Pick-up and drop-off'],['route','Fuel, tolls and parking'],...onboard];
     separate = 'The estimate includes selected extras with a listed price. Meals and entry tickets are separate.';
@@ -363,15 +362,33 @@ function descriptionView(service,option,quote) {
       <ol>${timeline.map(([stop,description]) => `<li><b>${escapeText(stop)}</b>${description || ''}</li>`).join('')}</ol>
       <h3>What’s included</h3><ul class="inclusions grid">${inclusions.list}</ul>
       <p>${inclusions.separate}</p>
-      ${items.length ? `<h3>Optional extras</h3>${items.map(item => `<div class="price-row"><span>${extraTitle(item)}</span><b>${extraUnit(item)}</b></div>`).join('')}` : ''}
+      ${items.length ? `<h3>${option.kind === 'days' ? 'Tickets and extras' : 'Optional extras'}</h3>${items.map(item => `<div class="price-row"><span>${extraTitle(item)}</span><b>${extraUnit(item)}</b></div>`).join('')}` : ''}
       <button type="button" class="btn dark" data-select="${option.id}">${service.route === option.id ? 'Back to my journey' : 'Choose this route'} ${icon('arrow')}</button>
     </div>`;
 }
 
-function guestContactLines(fields) {
+function meetingPrompt(service) {
+  if (service.kind === 'transfers' && findTransferLocation(service.from)?.type === 'airport') {
+    return 'Flight number and drop-off address';
+  }
+  return ['days','transfers'].includes(service.kind) ? 'Pick-up address' : '';
+}
+
+function meetingLine(service) {
+  const prompt = meetingPrompt(service);
+  return prompt && service.meeting?.trim() ? prompt + ' · ' + service.meeting.trim() : '';
+}
+
+function guestContactLines(fields,services = []) {
   const name = [fields.guestName.value,fields.surname?.value].map(part => part?.trim()).filter(Boolean).join(' ');
   const phone = fields.phoneCountry ? guestPhone(fields) : fields.phone.value.trim();
-  const lines = [name,fields.email.value.trim(),phone,fields.addresses.value.trim(),fields.notes.value.trim()];
+  const lines = [name,fields.email.value.trim(),phone];
+  services.forEach((service,i) => {
+    const line = meetingLine(service);
+    if (line) lines.push((i + 1) + '. ' + routeTitle(service) + ' · ' + line);
+  });
+  if (!fields.addresses.disabled) lines.push(fields.addresses.value.trim());
+  lines.push(fields.notes.value.trim());
   if (fields.invoice?.checked) {
     lines.push('Business invoice requested',fields.companyName.value.trim(),
       fields.taxId.value.trim() && 'Tax ID: ' + fields.taxId.value.trim(),fields.billingAddress.value.trim());
@@ -393,6 +410,8 @@ function requestMessage(cart,fields) {
       return;
     }
     if (service.kind !== 'transfers') lines.push([service.from,service.to !== service.from && service.to].filter(Boolean).join(' → '));
+    const meeting = meetingLine(service);
+    if (meeting) lines.push(meeting);
     if (service.kind === 'transfers') lines.push(luggageSummary(service.luggage));
     if (service.stay) lines.push('Accommodation: ' + service.stay);
     lines.push('Base price: ' + money(quote.fare));

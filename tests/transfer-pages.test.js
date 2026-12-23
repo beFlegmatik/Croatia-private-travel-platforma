@@ -11,17 +11,17 @@ const source = ['shared','translations','locations','journeys','transfer-routes'
   .map(name => read('js/' + name + '.js')).join('\n');
 
 const api = vm.runInNewContext(read('vendor/libphonenumber-min.js') + '\n' + source + `
-  ({transferDestinations,publishedRoutes,featuredRoutes,homeTransfers,transferHref,makeService,
+  ({transferDestinations,publishedRoutes,featuredRoutes,homeTransfers,transferHref,transferFolder,makeService,
     serviceOptions,serviceQuote,applyBookingChoices,addTransferChoices,attachTransferPages,
     suggestedServices,guestContactLines,guestPhone,bookingConfig,routeGallery,roadPath,transferStages,
     journeys,journeyHref,journeyPoints,journeyNote,sitePhrases})
-`, {document:{getElementById:() => null,querySelectorAll:() => []},matchMedia:() => ({}),
+`, {URLSearchParams,location:{search:''},document:{getElementById:() => null,querySelectorAll:() => []},matchMedia:() => ({}),
   sitePath:'../../',directoryIndex:'',collectionHref:kind => '../../' + kind + '/'});
 
 test('each destination and route links to local pages, a photograph and its own bookable fare', () => {
   const keys = new Set();
   for (const [city,entry] of Object.entries(api.transferDestinations)) {
-    const dir = 'private-transfers/from-' + city.toLowerCase() + '/';
+    const dir = 'private-transfers/from-' + city.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase() + '/';
     const html = read(dir + 'index.html');
     assert.ok(html.includes('data-origin="' + city + '"'));
     assert.ok(html.includes('images/' + entry.cover + '.webp'));
@@ -30,14 +30,19 @@ test('each destination and route links to local pages, a photograph and its own 
     assert.deepEqual(featured.map(route => route.slug),entry.popular);
     for (const route of routes) {
       const url = new URL(api.transferHref(route),'https://example.test/' + dir);
-      assert.equal(url.pathname,'/private-transfers/route/');
-      assert.equal(url.searchParams.get('route'),route.slug);
+      assert.equal(url.pathname,'/private-transfers/' + api.transferFolder(route) + '/');
+      assert.equal(url.search,'');
+      const page = read(url.pathname.slice(1) + 'index.html');
+      assert.ok(page.includes('data-route="' + route.slug + '"'),route.slug);
+      route.story = JSON.parse(page.match(/id="route-content">([^]*?)<\/script>/)[1]);
+      assert.ok(route.story.journey.length >= 2 && route.story.questions.length,route.slug);
       assert.ok(!keys.has(route.slug),route.slug);
       keys.add(route.slug);
       assert.ok(fs.existsSync(path.join(__dirname,'../images',route.image + '.webp')),route.image);
       const photos = api.routeGallery(route);
       assert.ok(new Set(photos).size >= 2,route.slug);
-      assert.equal(photos[0],route.image);
+      assert.deepEqual(photos,route.story.gallery);
+      assert.equal(api.routeGallery({...route,story:null})[0],route.image);
       assert.notEqual(photos[0],photos[1],route.slug);
       for (const photo of photos) assert.ok(fs.existsSync(path.join(__dirname,'../images',photo + '.webp')),photo);
       const service = api.makeService({from:route.from,to:route.to});
@@ -48,10 +53,10 @@ test('each destination and route links to local pages, a photograph and its own 
       assert.equal(quote.minutes,route.minutes,route.slug);
     }
   }
-  assert.ok(keys.size >= 114);
+  assert.equal(keys.size,135);
 });
 
-test('the route guide matches the stops in the quote and has Spanish and German instructions', () => {
+test('the route guide keeps translated instructions and uses English for new stops', () => {
   for (const city of Object.keys(api.transferDestinations)) {
     for (const route of api.publishedRoutes(city)) {
       const service = api.makeService({from:route.from,to:route.to});
@@ -59,8 +64,12 @@ test('the route guide matches the stops in the quote and has Spanish and German 
       const quote = api.serviceQuote(service,0);
       const stages = api.transferStages(service,quote);
       assert.deepEqual(Array.from(stages,stage => stage[0]),[route.from,...quote.points,route.to],route.slug);
-      for (const [,note] of stages) {
+      for (const [place,note] of stages) {
         assert.ok(note,route.slug);
+        if (route.slug === 'sibenik-to-split-via-trogir' && place === 'Trogir') {
+          assert.equal(note,'Take two hours to explore the old town and waterfront.');
+          continue;
+        }
         const translations = api.sitePhrases.get(note);
         assert.ok(translations?.[0] && translations[1],note);
       }
@@ -68,6 +77,14 @@ test('the route guide matches the stops in the quote and has Spanish and German 
       if (route.to.endsWith(' Airport')) assert.match(stages.at(-1)[1],/departures/);
     }
   }
+});
+
+test('live fares exclude sample pickup offers and still discount subsequent services', () => {
+  const service = api.makeService({from:'Dubrovnik',to:'Split',date:'2027-06-15',time:'13:00'});
+  const first = api.serviceQuote(service,0);
+  assert.equal(first.pickups.length,0);
+  assert.equal(first.total,380);
+  assert.equal(api.serviceQuote(service,1).total,361);
 });
 
 test('the guide omits the unselected stop when the guest only visits the castle or cave', () => {
@@ -85,13 +102,14 @@ test('journey links stay local and the itinerary includes the selected stops in 
   for (const trip of api.journeys) {
     const url = new URL(api.journeyHref(trip),'https://example.test/');
     assert.equal(url.origin,'https://example.test',trip.id);
-    if (trip.kind === 'transfers' || trip.page) continue;
-    assert.equal(url.hash,'#trip-' + trip.id);
+    if (trip.kind === 'transfers') continue;
+    assert.equal(url.pathname,'/' + trip.page);
+    assert.ok(read(trip.page + 'index.html').includes('data-journey="' + trip.id + '"'));
     const points = api.journeyPoints(trip);
     assert.ok(points.length >= 3,trip.id);
     assert.equal(points[0],trip.from);
     assert.equal(points.at(-1),trip.to || trip.from);
-    assert.ok(api.sitePhrases.has(api.journeyNote(trip)),trip.id);
+    assert.ok(api.journeyNote(trip),trip.id);
   }
   const krka = api.journeys.find(trip => trip.id === 'krka');
   const visit = krka.extras.find(extra => extra.id === 'sibenik');
@@ -173,7 +191,7 @@ test('opening a published itinerary from booking and coming back preserves the f
   api.attachTransferPages(service,options);
   const ston = options.find(o => o.id === 'ston');
   const link = new URL(ston.page,'https://example.test/booking.html');
-  assert.equal(link.searchParams.get('route'),'dubrovnik-to-split-via-ston');
+  assert.equal(link.pathname,'/private-transfers/dubrovnik-to-split-via-ston/');
   assert.equal(options.find(o => o.id === 'custom').page,undefined);
   api.addTransferChoices(link.searchParams,service,api.serviceQuote(service,0).vehicle);
   const params = link.searchParams;

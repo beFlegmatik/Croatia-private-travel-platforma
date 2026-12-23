@@ -14,6 +14,7 @@ if (Number(travelDetails.get('children')) >= Number(travelDetails.get('guests') 
 function syncTravelLinks() {
   for (const link of $$('main a[data-travel]')) {
     const url = new URL(link.href);
+    if (bookingPreview) url.searchParams.set('demo','1');
     for (const key of ['date','time','guests','children','luggage']) {
       if (travelDetails.has(key)) url.searchParams.set(key,travelDetails.get(key));
       else url.searchParams.delete(key);

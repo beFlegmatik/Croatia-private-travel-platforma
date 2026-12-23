@@ -24,7 +24,7 @@ const returnDates = new WeakMap();
 let directCheckout = false;
 let stage, draft, index, returnStage, suggestions, options;
 const query = new URLSearchParams(location.search);
-const demo = query.get('demo') === '1';
+const demo = bookingPreview;
 
 function initialSelection() {
   const trip = journeys.find(item => item.id === query.get('trip'));
@@ -78,6 +78,7 @@ function stageView(name,backText) {
     else step.removeAttribute('aria-current');
   });
   if (name === 'details') {
+    showMeetingFields(cart);
     const requireNotes = cart.some(s => s.kind === 'tailored');
     $('#notes').required = requireNotes;
     $('#notes-title').textContent = requireNotes ? 'Your ideas' : 'I have special requirements';
@@ -88,7 +89,7 @@ function stageView(name,backText) {
     heading('','Review your request',demo ?
       'Preview only. You can try the last step without sending a request or paying.' :
       'Payment is due after we confirm the price and availability. Your request will open as a draft for you to send.');
-    $('#review-contact').textContent = guestContactLines(fields).join('\n');
+    $('#review-contact').textContent = guestContactLines(fields,cart).join('\n');
   } else if (name === 'complete') {
     heading('Preview complete','Your itinerary is ready','This was a test booking. No request was sent and no payment was taken.');
   }
@@ -208,6 +209,7 @@ function refreshEditor() {
   itinerary.hidden = !option?.page;
   if (!itinerary.hidden) {
     const link = new URL(draft.trip ? journeyHref(draft.trip) : option.page,location.href);
+    if (demo) link.searchParams.set('demo','1');
     if (transfer) addTransferChoices(link.searchParams,draft,quote.vehicle);
     else for (const extra of quote.extras) link.searchParams.append('extra',extra.id);
     itinerary.href = link.href;
@@ -282,6 +284,9 @@ new ResizeObserver(() => {
 }).observe($('.request-summary'));
 
 function showItinerary(name = 'suggestions') {
+  if (name === 'payment' && cart.some(service => meetingPrompt(service) && !meetingLine(service))) {
+    name = 'details';
+  }
   suggestions = directCheckout ? [] : suggestedServices(cart);
   if (name === 'suggestions' && !suggestions.length) name = 'details';
   if (name === 'suggestions') {
@@ -310,7 +315,7 @@ function saveService(bookNow = false) {
     custom.reportValidity();
     return;
   }
-  const problem = itineraryError(serviceList());
+  const problem = missingTourChoice(draft.trip,draft.quantities) || itineraryError(serviceList());
   if (problem) {
     $('#booking-error').textContent = problem;
     $('#booking-error').focus();
@@ -340,13 +345,19 @@ form.addEventListener('submit',event => {
   if (stage === 'editor') saveService();
   else if (stage === 'suggestions') showItinerary('details');
   else if (stage === 'details') {
-    for (const field of [fields.guestName,fields.surname,fields.phone,fields.email,fields.companyName,fields.billingAddress,fields.notes]) {
+    for (const field of [fields.guestName,fields.surname,fields.phone,fields.email,fields.companyName,fields.billingAddress,
+      ...$$('#details [data-meeting] textarea'),fields.notes]) {
       const missing = field.required && !field.value.trim();
       if (missing && field === fields.notes) $('.special-requests').open = true;
       field.setCustomValidity(missing ? 'Please fill in this field.' :
         field === fields.phone && guestPhone(fields) === null ? 'Check the number and the selected country code.' : '');
       if (!field.reportValidity()) return;
     }
+    // Include addresses filled by the browser without an input event.
+    cart.forEach((service,i) => {
+      const field = fields['meeting-' + i];
+      if (field) service.meeting = field.value.trim();
+    });
     showItinerary('payment');
   } else if (stage === 'payment') submitRequest(false);
 });
@@ -417,6 +428,9 @@ form.addEventListener('change',event => {
   }
   if (name === 'car') draft.preferred = Number(value);
   else if (name === 'from' || name === 'to') {
+    if (draft.from !== fields.from.value || (draft.to !== fields.to.value && findTransferLocation(draft.from)?.type === 'airport')) {
+      draft.meeting = '';
+    }
     draft.from = fields.from.value;
     draft.to = fields.to.value;
     draft.route = 'direct';
@@ -442,8 +456,8 @@ form.addEventListener('input',event => {
 });
 function updateExtra({extra,change}) {
   const count = (draft.quantities[extra] || 0) + Number(change);
-  if (extra === 'cave' || extra === 'castle') delete draft.quantities[extra === 'cave' ? 'castle' : 'cave'];
-  draft.quantities[extra] = count;
+  const offer = draft.trip || options.find(option => option.id === draft.route)?.stop;
+  changeTourExtra(offer,draft.quantities,extra,count);
   refreshEditor();
   const controls = $$('[data-extra="' + extra + '"]:enabled');
   (controls.find(button => button.dataset.change === change) || controls[0])?.focus({preventScroll:true});

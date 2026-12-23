@@ -165,25 +165,23 @@ function transferOptions(start, end, visited) {
   ];
 }
 
-function extraLimit(extra, guests) {
-  return extra.unit === 'person' ? guests : extra.max || 1;
-}
-
 // A person-based activity extends the drive once, regardless of how many guests join.
 function transferQuote(option, vehicle, guests, selected = {}) {
   const fare = option.fares?.[vehicle] ?? option.price;
+  const offer = option.stop || option;
+  selected = tourQuantities(offer,selected,guests);
   const extras = [];
-  for (const extra of option.stop?.extras || option.extras || []) {
-    const limit = extraLimit(extra,guests);
-    const value = Array.isArray(selected) ? (selected.includes(extra.id) ? limit : 0) : selected[extra.id];
-    const quantity = Math.min(limit,Math.floor(value));
-    if (!(quantity > 0)) continue;
+  for (const extra of offer.extras || []) {
+    const quantity = selected[extra.id];
+    if (!quantity) continue;
     const cost = extra.price == null ? null : extra.price * quantity;
     extras.push({...extra,quantity,cost});
   }
-  const pending = fare == null || extras.some(extra => extra.cost == null);
+  const missing = missingTourChoice(option,selected);
+  const pending = fare == null || extras.some(extra => extra.cost == null) || missing;
   const total = pending ? null : fare + extras.reduce((sum,extra) => sum + extra.cost,0);
-  const minutes = option.minutes && option.minutes + extras.reduce((sum,extra) =>
+  const baseTime = option.baseMinutes && !missing ? option.baseMinutes : option.minutes;
+  const minutes = baseTime && baseTime + extras.reduce((sum,extra) =>
     sum + (extra.minutes || 0) * (extra.unit === 'hour' ? extra.quantity : 1),0);
   const points = extras.find(extra => extra.points)?.points || option.points || [];
   return {fare,extras,total,minutes,points};

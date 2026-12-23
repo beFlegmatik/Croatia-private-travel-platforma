@@ -43,7 +43,18 @@ function createRouteMap(trip,map = $('.map-preview')) {
     'Biševo':[16.02,42.98], 'Šolta':[16.29,43.39],
     'Blue Lagoon':[16.17,43.44], 'Šipan':[17.87,42.73], 'Lopud':[17.95,42.69],
     'Koločep':[18.01,42.67], 'Pakleni Islands':[16.38,43.16], 'Vis':[16.19,43.06],
-    'Paklenica':[15.47,44.30], 'Kornati':[15.30,43.81], 'Pag':[15.06,44.44]
+    'Paklenica':[15.47,44.30], 'Kornati':[15.30,43.81], 'Pag':[15.06,44.44],
+    'Motovun':[13.83,45.33], 'Nin':[15.18,44.23], 'Lokrum':[18.117,42.633],
+    'Perast':[18.70,42.49], 'Trakošćan':[15.95,46.26], 'Varaždin':[16.34,46.31],
+    'Brijuni':[13.77,44.92], 'Fažana':[13.80,44.93], 'Rastoke':[15.59,45.12],
+    'Sveta Nedjelja':[16.59,43.14], 'Konavle':[18.37,42.52], 'Maslinica':[16.21,43.40],
+    'Čilipi':[18.276,42.553], 'Sokol Grad':[18.409,42.542], 'Ljuta':[18.358,42.538],
+    'Our Lady of the Rocks':[18.689,42.487], 'Zaraće':[16.508,43.153],
+    'Sikirica Bay':[17.945,42.729], 'Betina Cave':[18.123,42.640], 'St Jacob beach':[18.131,42.635],
+    'Nečujam':[16.33,43.38], 'Milna':[16.49,43.16], 'Pelješac':[17.46,42.91],
+    'Počitelj':[17.73,43.13], 'Visovac':[15.97,43.86], 'Kaštela':[16.38,43.55],
+    'Roški Slap':[15.975,43.904], 'Budikovac':[16.24,43.03],
+    'Dubovica':[16.534,43.146], 'Red Rocks':[16.548,43.140]
   };
   for (const [from,to,,points] of roadLines) {
     places[from] = points[0];

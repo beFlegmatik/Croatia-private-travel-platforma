@@ -184,12 +184,15 @@ function setupJourneyMap() {
 function setupRelatedTrips() {
   const trips = journey.related
     ? journey.related.map(id => journeys.find(trip => trip.id === id))
-    : journeys.filter(trip => trip.kind === journey.kind);
+    : journeys.filter(trip => trip.kind === journey.kind &&
+        (journey.kind === 'tours' || trip.from === journey.from));
   renderTrips($('#related-trips'), trips.filter(trip => trip && trip !== journey));
 }
 
 function setupRequests() {
-  const href = sitePath + 'booking.html?trip=' + encodeURIComponent(journey.id);
+  const href = new URL(sitePath + 'booking.html',location.href);
+  href.searchParams.set('trip',journey.id);
+  if (new URLSearchParams(location.search).get('demo') === '1') href.searchParams.set('demo','1');
   const links = $$('[data-request]');
   for (const link of links) link.href = href;
   setupTourExtras(journey, links);
